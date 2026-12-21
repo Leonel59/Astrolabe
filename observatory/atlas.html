@@ -486,7 +486,8 @@
           <button type="button" id="lang-en" class="active">EN</button>
           <button type="button" id="lang-es">ES</button>
         </span>
-        <a class="intro-link" href="./index.html" data-i18n="nav_intro">← Intro</a>
+        <a class="intro-link" href="./select.html" data-i18n="nav_region">← Region</a>
+        <a class="intro-link" href="./index.html" data-i18n="nav_intro">Intro</a>
       </nav>
     </div>
   </header>
@@ -1123,7 +1124,7 @@ python3 -m unittest discover -s tests -v</pre>
       en: {
         brand_sub: "Open Scientometrics Atlas",
         nav_atlas: "Atlas", nav_timeline: "Timeline", nav_researchers: "Researchers",
-        nav_partners: "Partners", nav_audit: "Rosetta Audit", nav_about: "About", nav_intro: "← Intro",
+        nav_partners: "Partners", nav_audit: "Rosetta Audit", nav_about: "About", nav_region: "← Region", nav_intro: "Intro",
         hero_eyebrow: "Open Scientometrics · Live OpenAlex Snapshot",
         hero_title: 'Mapping the scientific footprint of <span id="inst-short">UNAH</span> in the open.',
         hero_lead: "Verifiable scientometrics-as-code built exclusively on <code>OpenAlex</code>, <code>ROR</code>, <code>ORCID</code>, and <code>DOI</code> — uniting monograph storytelling with full command-center telemetry.",
@@ -1168,7 +1169,7 @@ python3 -m unittest discover -s tests -v</pre>
       es: {
         brand_sub: "Atlas de Cienciometría Abierta",
         nav_atlas: "Atlas", nav_timeline: "Evolución", nav_researchers: "Investigadores",
-        nav_partners: "Socios", nav_audit: "Auditoría Rosetta", nav_about: "Acerca", nav_intro: "← Intro",
+        nav_partners: "Socios", nav_audit: "Auditoría Rosetta", nav_about: "Acerca", nav_region: "← Región", nav_intro: "Intro",
         hero_eyebrow: "Cienciometría Abierta · Instantánea Real de OpenAlex",
         hero_title: 'Mapeando la huella científica de la <span id="inst-short">UNAH</span> en abierto.',
         hero_lead: "Cienciometría verificable como código construida exclusivamente sobre <code>OpenAlex</code>, <code>ROR</code>, <code>ORCID</code> y <code>DOI</code> — uniendo narrativa visual con telemetría de centro de mando.",
@@ -1313,21 +1314,148 @@ python3 -m unittest discover -s tests -v</pre>
     document.getElementById("lang-en").addEventListener("click", () => setLang("en"));
     document.getElementById("lang-es").addEventListener("click", () => setLang("es"));
 
-    // Hook into boot results cleanly
-    const _origBoot = boot;
-    boot = async function() {
-      await _origBoot();
-    };
-    async function bootWithCache() {
-      const [obs, res, gap] = await Promise.all([
-        fetch("./data/unah_observatory.json").then((r) => r.json()),
-        fetch("./data/unah_researchers.json").then((r) => r.json()),
-        fetch("./data/unah_ror_gap_audit.json").then((r) => r.json()),
+    async function loadLiveInstitution(rorCode) {
+      const cat = await fetch("./data/central_america_institutions.json").then((r) => r.json());
+      const entry = cat.institutions.find((i) => i.ror_code === rorCode);
+      const rorUrl = entry ? entry.ror : `https://ror.org/${rorCode}`;
+      const [inst, worksResp] = await Promise.all([
+        fetch(`https://api.openalex.org/institutions/${encodeURIComponent(rorUrl)}`).then((r) => r.json()),
+        fetch(`https://api.openalex.org/works?filter=authorships.institutions.ror:${encodeURIComponent(rorUrl)}&per-page=200&page=1`).then((r) => r.json()),
       ]);
+      const works = worksResp.results || [];
+      const targetSid = (inst.id || "").split("/").pop();
+      const targetCC = (inst.country_code || "").toUpperCase();
+
+      const byYr = new Map(), cWorks = new Map(), cCites = new Map(), pWorks = new Map(), pCites = new Map(), pMeta = new Map();
+      const topics = new Map(), dtypes = new Map(), langs = new Map(), authors = new Map(), rawAff = new Map();
+      let withDoi = 0, withOrcid = 0, isOa = 0, intl = 0, citesSum = 0;
+
+      for (const w of works) {
+        const c = w.cited_by_count || 0; citesSum += c;
+        if (w.doi) withDoi++;
+        if (w.open_access?.is_oa) isOa++;
+        const yr = w.publication_year;
+        if (yr) {
+          const b = byYr.get(yr) || { year: yr, works: 0, citations: 0, doi: 0, orcid: 0, oa: 0 };
+          b.works++; b.citations += c; if (w.doi) b.doi++; if (w.open_access?.is_oa) b.oa++;
+          byYr.set(yr, b);
+        }
+        const dt = w.type || "unknown"; dtypes.set(dt, (dtypes.get(dt) || 0) + 1);
+        const lg = w.language || "unknown"; langs.set(lg, (langs.get(lg) || 0) + 1);
+        const tp = w.primary_topic?.display_name; if (tp) topics.set(tp, (topics.get(tp) || 0) + 1);
+
+        let wOrcid = false; const wCC = new Set(); const wPartners = new Set();
+        for (const a of (w.authorships || [])) {
+          const ao = a.author || {}; if (ao.orcid) wOrcid = true;
+          let isSelf = false;
+          for (const ins of (a.institutions || [])) {
+            const isid = (ins.id || "").split("/").pop();
+            if (isid === targetSid || ins.ror === rorUrl) isSelf = true;
+            else if (isid) {
+              wPartners.add(isid);
+              if (!pMeta.has(isid)) pMeta.set(isid, { openalex_id: isid, ror: ins.ror, name: ins.display_name || isid, country_code: ins.country_code, city: null, lat: null, lon: null });
+              const cc = (ins.country_code || "").toUpperCase();
+              if (cc && cc !== targetCC) wCC.add(cc);
+            }
+          }
+          if (isSelf && ao.id) {
+            const aid = ao.id.split("/").pop();
+            const rec = authors.get(aid) || { openalex_id: aid, display_name: ao.display_name || aid, orcid: ao.orcid || null, orcid_verified: !!ao.orcid, works_count: 0, cited_by_count: 0, oa_works: 0, international_works: 0, first_year: null, last_year: null, top_topics: [], _tp: new Map(), recent_works: [] };
+            if (ao.orcid && !rec.orcid) { rec.orcid = ao.orcid; rec.orcid_verified = true; }
+            rec.works_count++; rec.cited_by_count += c;
+            if (w.open_access?.is_oa) rec.oa_works++;
+            if (wCC.size) rec.international_works++;
+            if (yr) { rec.first_year = rec.first_year ? Math.min(rec.first_year, yr) : yr; rec.last_year = rec.last_year ? Math.max(rec.last_year, yr) : yr; }
+            if (tp) rec._tp.set(tp, (rec._tp.get(tp) || 0) + 1);
+            if (w.title && rec.recent_works.length < 3) rec.recent_works.push({ title: w.title, year: yr, doi: w.doi, cited_by_count: c });
+            authors.set(aid, rec);
+            for (const rs of (a.raw_affiliation_strings || [])) rawAff.set(rs, (rawAff.get(rs) || 0) + 1);
+          }
+        }
+        if (wOrcid) { withOrcid++; if (yr) byYr.get(yr).orcid++; }
+        if (wCC.size) { intl++; for (const cc of wCC) { cWorks.set(cc, (cWorks.get(cc) || 0) + 1); cCites.set(cc, (cCites.get(cc) || 0) + c); } }
+        for (const pid of wPartners) { pWorks.set(pid, (pWorks.get(pid) || 0) + 1); pCites.set(pid, (pCites.get(pid) || 0) + c); }
+      }
+
+      const n = Math.max(1, works.length);
+      const pct = (a, b) => Number(((a / Math.max(1, b)) * 100).toFixed(2));
+      const researcherList = Array.from(authors.values()).map((r) => {
+        r.top_topics = Array.from(r._tp.entries()).sort((a, b) => b[1] - a[1]).slice(0, 3).map((x) => x[0]);
+        delete r._tp;
+        return r;
+      }).sort((a, b) => b.works_count - a.works_count || b.cited_by_count - a.cited_by_count);
+      const withO = researcherList.filter((r) => r.orcid_verified).length;
+      const geo = inst.geo || {};
+
+      const obs = {
+        schema_version: "0.1.0-live",
+        generated_at: new Date().toISOString().slice(0, 19) + "Z (live sample 200)",
+        institution: { name: inst.display_name, openalex_id: inst.id, ror: rorUrl, country_code: targetCC, city: geo.city, lat: geo.latitude, lon: geo.longitude, profile_works_count: inst.works_count, profile_cited_by_count: inst.cited_by_count },
+        summary: {
+          works_strict_ror: works.length, discrepancy_profile_vs_ror: (inst.works_count || 0) - works.length,
+          total_citations: citesSum, with_doi: withDoi, doi_pct: pct(withDoi, n), with_orcid: withOrcid, orcid_pct: pct(withOrcid, n),
+          open_access: isOa, oa_pct: pct(isOa, n), international_works: intl, international_pct: pct(intl, n),
+          partner_institutions_count: pWorks.size, partner_institutions_with_coords: 0, partner_countries_count: cWorks.size,
+          target_unique_authors: researcherList.length, target_unique_authors_with_orcid: withO, target_authors_orcid_pct: pct(withO, researcherList.length),
+        },
+        affiliation_audit: { unique_raw_strings: rawAff.size, unique_normalized_keys: rawAff.size, collapsing_clusters_count: 0, top_noisy_clusters: [] },
+        breakdowns: {
+          document_types: Array.from(dtypes.entries()).sort((a, b) => b[1] - a[1]).map(([type, count]) => ({ type, count })),
+          languages: Array.from(langs.entries()).sort((a, b) => b[1] - a[1]).map(([language, count]) => ({ language, count })),
+          primary_topics: Array.from(topics.entries()).sort((a, b) => b[1] - a[1]).slice(0, 20).map(([topic, count]) => ({ topic, count })),
+        },
+        timeline: Array.from(byYr.values()).sort((a, b) => a.year - b.year).map((b) => ({ year: b.year, works: b.works, citations: b.citations, doi_pct: pct(b.doi, b.works), orcid_pct: pct(b.orcid, b.works), oa_pct: pct(b.oa, b.works) })),
+        countries: Array.from(cWorks.entries()).map(([country_code, shared_works]) => ({ country_code, shared_works, shared_citations: cCites.get(country_code) || 0 })).sort((a, b) => b.shared_works - a.shared_works),
+        partners: Array.from(pWorks.entries()).map(([pid, shared_works]) => ({ ...(pMeta.get(pid) || { openalex_id: pid, name: pid }), shared_works, shared_citations: pCites.get(pid) || 0 })).sort((a, b) => b.shared_works - a.shared_works),
+      };
+      const res = { summary: { total_researchers: researcherList.length, with_orcid: withO, missing_orcid: researcherList.length - withO, orcid_pct: pct(withO, researcherList.length), candidate_duplicate_clusters: 0, profiles_in_duplicate_clusters: 0 }, candidate_duplicates: [], researchers: researcherList };
+      const gap = { summary: { works_by_openalex_id: works.length, works_by_strict_ror: works.length, only_in_openalex_id: 0, only_in_strict_ror: 0 } };
+      // Hide UNAH logo for other institutions (never reuse another university's logo!)
+      const badge = document.querySelector(".unah-badge");
+      if (badge) badge.style.display = "none";
+      const instShort = document.getElementById("inst-short");
+      if (instShort) instShort.textContent = (entry?.acronym || inst.display_name || rorCode);
+      I18N.en.hero_title = `Mapping the scientific footprint of <span id="inst-short">${esc(entry?.acronym || inst.display_name)}</span> in the open.`;
+      I18N.es.hero_title = `Mapeando la huella científica de <span id="inst-short">${esc(entry?.acronym || inst.display_name)}</span> en abierto.`;
+      return [obs, res, gap];
+    }
+
+    // Hook into boot results cleanly
+    async function bootWithCache() {
+      const params = new URLSearchParams(window.location.search);
+      const rorParam = (params.get("ror") || "").replace(/^https?:\/\/ror\.org\//, "").trim();
+      let obs, res, gap;
+      if (rorParam && rorParam !== "03xyve152") {
+        [obs, res, gap] = await loadLiveInstitution(rorParam);
+        // Render map, timeline, tables, researchers from live data
+        state.researchers = res.researchers;
+        document.getElementById("search-researcher").addEventListener("input", applyResearcherFilters);
+        document.getElementById("filter-orcid").addEventListener("change", applyResearcherFilters);
+        document.getElementById("sort-researcher").addEventListener("change", applyResearcherFilters);
+        document.getElementById("prev-page").addEventListener("click", () => { state.page--; renderResearchersPage(); });
+        document.getElementById("next-page").addEventListener("click", () => { state.page++; renderResearchersPage(); });
+        applyResearcherFilters();
+        document.getElementById("partners-tbody").innerHTML = obs.partners.slice(0, 15).map((p) => `<tr><td>${esc(p.name)}</td><td style="font-family:var(--mono);color:var(--amber);">${esc(p.country_code || "—")}</td><td class="num">${fmt(p.shared_works)}</td><td class="num">${fmt(p.shared_citations)}</td></tr>`).join("");
+        const maxC = obs.countries[0]?.shared_works || 1;
+        document.getElementById("countries-tbody").innerHTML = obs.countries.slice(0, 15).map((c) => `<tr><td style="font-family:var(--mono);">${esc(c.country_code)}</td><td class="num">${fmt(c.shared_works)}</td><td class="num">${fmt(c.shared_citations)}</td><td class="bar-cell"><div class="bar-bg"><div class="bar-fill" style="width:${(c.shared_works / maxC) * 100}%"></div></div></td></tr>`).join("");
+        const maxT = obs.breakdowns.primary_topics[0]?.count || 1;
+        document.getElementById("topics-tbody").innerHTML = obs.breakdowns.primary_topics.slice(0, 15).map((t) => `<tr><td>${esc(t.topic)}</td><td class="num">${fmt(t.count)}</td><td class="bar-cell"><div class="bar-bg"><div class="bar-fill" style="width:${(t.count / maxT) * 100}%"></div></div></td></tr>`).join("");
+        document.getElementById("doctypes-tbody").innerHTML = obs.breakdowns.document_types.slice(0, 6).map((d) => `<tr><td>${esc(d.type)}</td><td class="num">${fmt(d.count)}</td></tr>`).join("");
+        document.getElementById("languages-tbody").innerHTML = obs.breakdowns.languages.slice(0, 6).map((l) => `<tr><td style="font-family:var(--mono);">${esc(l.language)}</td><td class="num">${fmt(l.count)}</td></tr>`).join("");
+        renderTimeline(obs);
+        renderMap(obs);
+      } else {
+        await boot();
+        [obs, res, gap] = await Promise.all([
+          fetch("./data/unah_observatory.json").then((r) => r.json()),
+          fetch("./data/unah_researchers.json").then((r) => r.json()),
+          fetch("./data/unah_ror_gap_audit.json").then((r) => r.json()),
+        ]);
+      }
       CACHED_OBS = obs; CACHED_RES = res; CACHED_GAP = gap;
       setLang(CURRENT_LANG);
     }
-    boot().then(bootWithCache);
+    bootWithCache();
   </script>
 </body>
 </html>
