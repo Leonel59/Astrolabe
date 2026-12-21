@@ -30,3 +30,6 @@ corpus/raw/*
 Thumbs.db
 .vscode/
 .idea/
+
+# Local design explorations
+prototipos/

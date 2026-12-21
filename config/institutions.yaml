@@ -5,7 +5,11 @@ flagship:
   short_name: "UNAH"
   name: "Universidad Nacional Autónoma de Honduras"
   country_code: "HN"
-  ror_id: null # Populate after confirming with pipeline/fetch_openalex.py --query "..."
+  city: "Tegucigalpa"
+  latitude: 14.0818
+  longitude: -87.20681
+  ror_id: "https://ror.org/03xyve152"
+  openalex_id: "https://openalex.org/I169009895"
   known_aliases:
     - "UNAH"
     - "Univ. Nac. Auton. Honduras"

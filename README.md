@@ -1,57 +1,132 @@
-# Astrolabe
+<div align="center">
 
-> **Open Scientometrics by ROR.** Illuminating invisible research across Latin America and beyond with open identifiers (`ROR`, `ORCID`, `DOI`, `OpenAlex`) and sovereign local AI.
+<img src="assets/astrolabe-logo.jpg" alt="Astrolabe — Obsidian Brass Emblem" width="220" />
 
-Astrolabe is an open, reproducible scientometrics-as-code platform designed to replace opaque commercial research dashboards. Any university can switch a single `ROR_ID` in configuration and deploy its own verifiable research observatory—starting with the **Universidad Nacional Autónoma de Honduras (UNAH)** as the flagship case study.
+<h1>A S T R O L A B E</h1>
+
+<p><strong>Open Scientometrics by ROR</strong><br/>
+<em>Illuminating invisible research across Latin America and beyond with open identifiers and sovereign local AI.</em></p>
+
+<p>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-C8A25A?style=flat-square&labelColor=090A0D" alt="MIT License" /></a>
+  <img src="https://img.shields.io/badge/Status-First_Light_v0.1-C8A25A?style=flat-square&labelColor=090A0D" alt="Status: First Light v0.1" />
+  <img src="https://img.shields.io/badge/Standards-OpenAlex_%7C_ROR_%7C_ORCID_%7C_DOI-EDE8DC?style=flat-square&labelColor=090A0D" alt="Open Standards" />
+  <img src="https://img.shields.io/badge/AI-Sovereign_Local-EDE8DC?style=flat-square&labelColor=090A0D" alt="Sovereign Local AI" />
+</p>
+
+</div>
 
 ---
 
-## The Trilogy
+> *"To measure what a university knows, you should not have to purchase permission from a closed platform."*
 
-| Component | Folder | Purpose |
+**Astrolabe** is an open, reproducible **scientometrics-as-code** instrument designed to replace opaque commercial research dashboards with auditable public infrastructure. Any university on Earth can replace a single `ROR_ID` in configuration and deploy its own verifiable research observatory—starting with the **Universidad Nacional Autónoma de Honduras (UNAH)** as the flagship case study.
+
+---
+
+## I. The Trilogy
+
+| Component | Module | Role |
 | :--- | :--- | :--- |
-| **Astrolabe Observatory** | `observatory/` | Interactive dark-and-gold web platform featuring a global research collaboration map and live scientometric telemetry. |
-| **Rosetta Resolve** | `pipeline/` | OpenAlex/ROR/ORCID ingestion pipeline and local-AI entity resolution engine for affiliation variants and author disambiguation. |
-| **Open Science Corpus** | `corpus/` | Clean, deduplicated, reproducible Parquet/JSONL datasets prepared for Zenodo archival and DOI minting. |
+| **Astrolabe Observatory** | `observatory/` | Interactive obsidian-and-brass web platform featuring a global research collaboration arc map and live scientometric telemetry. |
+| **Rosetta Resolve** | `pipeline/` | OpenAlex / ROR / ORCID ingestion pipeline and **local-AI entity resolution engine** for affiliation variants and author disambiguation. |
+| **Open Science Corpus** | `corpus/` | Clean, deduplicated, reproducible `Parquet` / `JSONL` datasets archived on **Zenodo** with permanent citable DOIs. |
 
 ---
 
-## Why Astrolabe?
+## II. Architecture
 
-- **Zero vendor lock-in:** Built exclusively on open scholarly infrastructure (**OpenAlex**, **ROR**, **ORCID**, **Crossref/DOI**).
-- **Sovereign AI:** Disambiguation and enrichment run locally—no proprietary APIs required.
-- **Scientometrics-as-Code:** Every figure, map node, and edge is generated from versioned, auditable scripts.
-- **Configurable by `ROR_ID`:** Built for one flagship university, reusable by any institution on Earth.
+```mermaid
+flowchart LR
+    A["Open Scholarly Graph\n(OpenAlex · ROR · ORCID · DOI)"] --> B["Rosetta Resolve\n(Rules + Local Embeddings & LLM)"]
+    B --> C["Open Science Corpus\n(Clean Parquet/JSONL · Zenodo DOI)"]
+    C --> D["Astrolabe Observatory\n(Global Arc Map · Zero-Cost Web)"]
+```
+
+Every node, collaboration edge, citation count, and metadata coverage ratio is computed deterministically from versioned open code—**zero vendor lock-in, zero proprietary black boxes, zero cloud AI fees**.
 
 ---
 
-## Quick Start
+## III. First Light Telemetry — Flagship Case Study (UNAH)
 
-1. Configure your target institution in `config/institutions.yaml`.
-2. Run the OpenAlex/ROR discovery script (Python 3.10+, no external dependencies required for initial probe):
+Live probe captured on **December 20, 2026** via `pipeline/fetch_openalex.py`:
+
+| Metric | Value | Source / Verification |
+| :--- | :--- | :--- |
+| **Institution** | Universidad Nacional Autónoma de Honduras | `config/institutions.yaml` |
+| **OpenAlex ID** | [`I169009895`](https://openalex.org/I169009895) | OpenAlex Institutions API |
+| **ROR Identifier** | [`03xyve152`](https://ror.org/03xyve152) | Research Organization Registry |
+| **Coordinates** | Tegucigalpa, HN (`14.0818, -87.20681`) | OpenAlex `geo` metadata |
+| **Works (Institution Profile)** | **5,459** | `I169009895` aggregate count |
+| **Works (Strict ROR Filter)** | **5,316** | `authorships.institutions.ror` |
+| **Immediate Discrepancy Detected** | **143 works** | Baseline target for *Rosetta Resolve* |
+| **Total Citations** | **48,041** | OpenAlex `cited_by_count` |
+| **DOI Coverage *(latest 100 works)*** | **100 / 100** | Sample snapshot |
+| **≥ 1 Author ORCID *(latest 100 works)*** | **85 / 100** | Sample snapshot |
+| **Open Access *(latest 100 works)*** | **95 / 100** | Sample snapshot |
+
+> Even on day one, comparing OpenAlex's institutional profile against strict ROR linkage reveals a **143-work gap**—demonstrating why automated auditing and local-AI disambiguation matter.
+
+---
+
+## IV. Complementary by Design
+
+Internal institutional platforms (such as **SGI-UNAH / DICIHT** and regional observatories like **ORICYP / CSUCA**) capture *administrative* research management from the inside out. **Astrolabe** does not replace them—it complements them from the outside in, auditing how an institution's scientific output appears across global open scholarly graphs (`OpenAlex`, `ROR`, `ORCID`, `DOI`).
+
+---
+
+## V. Quick Start
+
+The discovery probe uses **Python 3.10+ standard library only** (zero external packages required).
 
 ```bash
+# 1. Discover any university's official OpenAlex & ROR identifiers
 python3 pipeline/fetch_openalex.py --query "Universidad Nacional Autonoma de Honduras"
-```
 
-Once you confirm the official `ROR_ID`, update `config/institutions.yaml` and run:
-
-```bash
-python3 pipeline/fetch_openalex.py --ror <ROR_ID> --output corpus/raw/works_sample.json
+# 2. Audit works, DOI, ORCID, and Open Access coverage by ROR_ID
+python3 pipeline/fetch_openalex.py \
+  --ror https://ror.org/03xyve152 \
+  --sample 100 \
+  --output corpus/raw/unah_sample_100.json
 ```
 
 ---
 
-## Roadmap
+## VI. Repository Structure
 
-See [docs/ROADMAP.md](docs/ROADMAP.md) for the 3-phase execution and publication plan (Software, Open Dataset, and Research Paper).
+```text
+Astrolabe/
+├── assets/
+│   └── astrolabe-logo.jpg       # Official emblem — Obsidian Brass (12 Ticks)
+├── config/
+│   └── institutions.yaml        # Target institution config (configurable by ROR_ID)
+├── pipeline/
+│   └── fetch_openalex.py        # Rosetta Resolve — OpenAlex/ROR discovery CLI
+├── corpus/
+│   ├── raw/                     # Local API snapshots (gitignored)
+│   └── processed/               # Clean datasets for Zenodo archival
+├── observatory/                 # Web platform & global collaboration arc map
+├── docs/
+│   └── ROADMAP.md               # 3-phase engineering & publication roadmap
+├── CITATION.cff                 # Machine-readable citation metadata
+└── LICENSE                      # MIT License
+```
 
 ---
 
-## Citation
+## VII. Roadmap
 
-If you use **Astrolabe**, **Rosetta Resolve**, or the **Open Science Corpus** in your research, please cite this repository using `CITATION.cff`.
+- [x] **First Light:** Repository, official *Obsidian Brass* identity, OpenAlex/ROR discovery CLI, and UNAH baseline audit.
+- [ ] **Phase 1 — Rosetta Resolve:** Full corpus extraction + local-AI affiliation/author disambiguation benchmarked with Precision, Recall, and F1.
+- [ ] **Phase 2 — Open Science Corpus:** Clean, versioned `Parquet`/`JSONL` release archived on **Zenodo** with permanent DOI (*Data in Brief* / *Scientific Data*).
+- [ ] **Phase 3 — Astrolabe Observatory:** Interactive obsidian-and-brass web observatory with global collaboration arcs (*JOSS* / *SoftwareX* / *IEEE Access*).
 
-## License
+See [docs/ROADMAP.md](docs/ROADMAP.md) for full details.
 
-Released under the [MIT License](LICENSE).
+---
+
+## VIII. Citation & License
+
+If you use **Astrolabe**, **Rosetta Resolve**, or the **Open Science Corpus** in academic work, please cite this repository via [`CITATION.cff`](CITATION.cff) (GitHub *"Cite this repository"* button).
+
+Released under the [MIT License](LICENSE) · Crafted by **Luis Leonel ([`Leonel59`](https://github.com/Leonel59))**.
