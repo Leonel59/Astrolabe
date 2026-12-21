@@ -1,0 +1,155 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{geometry}
+\geometry{margin=2.35cm}
+
+\title{Phantom Counts and the ORCID Mirage:\\
+Auditing OpenAlex Metadata Reliability Across Central American Universities}
+
+\author{Luis Leonel Mej\'ia Romero\\
+Universidad Nacional Aut\'onoma de Honduras (UNAH)\\
+Tegucigalpa, Honduras\\
+\texttt{luisleonel596@gmail.com} \quad|\quad ORCID: \href{https://orcid.org/0009-0002-4199-7460}{0009-0002-4199-7460}\\
+\url{https://github.com/Leonel59/Astrolabe}}
+
+\date{December 2026 --- Working Preprint (v0.1)}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Open scholarly graphs such as OpenAlex have transformed research evaluation for universities in the Global South by removing paywall barriers imposed by commercial citation databases. However, treating headline institutional counters and work-level persistent identifier (PID) ratios at face value introduces severe, largely undocumented ranking distortions. We introduce \textbf{Astrolabe}, an open, reproducible scientometrics-as-code observatory built exclusively on open standards (OpenAlex, ROR, ORCID, DOI) with zero commercial dependencies, and use it to conduct a live empirical audit across \textbf{12 flagship universities spanning all 7 Central American countries} (snapshot: December 21, 2026). We uncover four systematic discrepancies. First, OpenAlex's cached institutional profile counters (\texttt{works\_count}) sum to \textbf{156,159} works versus \textbf{125,962} actually queryable via strict ROR \texttt{/works} filters---a \textbf{30,197-work phantom gap (19.34\% aggregate inflation)}, peaking at \textbf{+51.16\%} (10,877 phantom works) for the University of El Salvador (UES) and \textbf{+49.88\%} (7,471 phantom works) for UNAN-Managua. Second, uncurated institutional-repository dissertation harvests invert regional rankings: under raw \texttt{works\_count}, UES appears nearly $4\times$ larger than UNAH (21,259 vs.\ 5,458), whereas restricting to live peer-reviewed \texttt{type:article} records reveals UNAH (4,312) surpassing TEC Costa Rica (3,923), UES (3,169), and UNAN-Managua (2,926). Third, we document an \textbf{ORCID Mirage} across seeded random samples ($n=200$ works per university, $\text{seed}=42$): work-level ORCID presence overstates unique local-author ORCID adoption by \textbf{+10.66 to +14.14 percentage points} in four of six flagship universities (and by \textbf{+36.11 pp} across UNAH's full 5,316-work corpus: 79.76\% vs.\ 43.65\%), while UCA El Salvador exhibits the inverse pattern ($-8.35$\,pp). Fourth, independent cross-validation of 40 random non-Zenodo UNAH DOIs against Crossref yields 95.0\% resolution (38/40), 92.11\% title agreement, 86.84\% document-type agreement, 84.21\% exact year agreement, substantially lower work-level ORCID coverage in Crossref (47.37\%), and +57.7\% higher citation totals in OpenAlex (287 vs.\ 182). All code, snapshots, and tests are openly archived on Zenodo (\href{https://doi.org/10.5281/zenodo.25474533}{doi:10.5281/zenodo.25474533}).
+\end{abstract}
+
+\noindent\textbf{Keywords:} OpenAlex; Scientometrics; Research Evaluation; Central America; ORCID; ROR; Crossref; Data Quality; Open Science.
+
+% ==========================================================================
+\section{Introduction}
+Universities in Latin America and Central America have historically been underrepresented in proprietary bibliometric platforms such as Web of Science and Scopus \cite{chavarro2018local,alperin2015public,aksnes2023coverage}. The emergence of open scholarly infrastructures---most notably OpenAlex \cite{priem2022openalex}, Crossref \cite{hendricks2020crossref}, OpenCitations \cite{peroni2020opencitations}, and ORCID \cite{haak2012orcid}---has democratized access to citation and metadata analytics. Yet open access to data does not automatically guarantee measurement validity. Consistent with the Leiden Manifesto's call for transparent, verifiable research metrics \cite{hicks2015leiden}, institutional analysts must verify whether headline API counters faithfully reflect underlying queryable records.
+
+While deploying \textbf{Astrolabe} \cite{mejiaromero2026astrolabe}---an open scientometrics-as-code observatory centered on the Universidad Nacional Aut\'onoma de Honduras (UNAH) and expanded across all seven Central American countries (Belize, Costa Rica, El Salvador, Guatemala, Honduras, Nicaragua, and Panama)---we observed striking anomalies in raw OpenAlex institutional metadata. Specifically, comparing cached institutional profile aggregates (\texttt{works\_count}) against live \texttt{/works} queries revealed massive discrepancies, thesis-heavy repository inflation, and large gaps between work-level and author-level ORCID adoption.
+
+\textbf{Contributions.} This study makes three concrete contributions:
+\begin{enumerate}
+  \item \textbf{Regional Data-Quality Audit:} A reproducible live audit of 12 flagship Central American universities quantifying OpenAlex profile-vs-\texttt{/works} inflation (\textbf{30,197 phantom works}), dissertation share, and DOI coverage.
+  \item \textbf{ORCID Mirage Quantification:} Evidence from seeded samples across six flagship universities (plus UNAH's complete 5,316-work corpus) distinguishing work-level ORCID visibility from actual unique local-author adoption.
+  \item \textbf{Independent Crossref Validation \& Open Tooling:} A seeded cross-validation of UNAH DOIs against Crossref alongside the open-source Astrolabe pipeline, interactive web observatory, automated test suite (21/21 passing unit tests), and Zenodo-archived release.
+\end{enumerate}
+
+% ==========================================================================
+\section{Related Work}
+Large-scale comparative studies have established systematic coverage, citation, and metadata differences across Scopus, Web of Science, Dimensions, Crossref, Google Scholar, and Microsoft Academic \cite{visser2021large,martinmartin2021google}. Similarly, open-access tracking studies highlight how document-type definitions and repository indexing strongly shape institutional OA indicators \cite{piwowar2018state}. In parallel, bibliometric analyses of Latin America emphasize that commercial indexes disproportionately omit regional journals, theses, and non-English scholarship \cite{alperin2015public,chavarro2018local}. OpenAlex \cite{priem2022openalex} addresses paywall exclusion, but few empirical audits examine its internal consistency (cached institution rollups vs.\ live \texttt{/works} queries) or the interaction between institutional-repository dissertation harvests and PID metrics across Central American public universities.
+
+% ==========================================================================
+\section{Data and Methods}
+All data were collected on \textbf{December 21, 2026} from public, unauthenticated REST endpoints (OpenAlex polite pool and Crossref REST API) using zero-dependency Python 3.10+ scripts archived in \textbf{Astrolabe} \cite{mejiaromero2026astrolabe}.
+
+\subsection{Component 1: Regional Profile-vs-\texttt{/works} Gap Audit}
+Using \texttt{pipeline/audit\_region\_gaps.py}, we selected 12 flagship institutions ensuring representation of all seven Central American countries from our 160-institution regional catalog (\texttt{central\_america\_institutions.json}). For each institution's ROR identifier, we retrieved: (a) the cached institutional profile (\texttt{works\_count}, \texttt{cited\_by\_count}), (b) live \texttt{/works} counts using both strict ROR (\texttt{authorships.institutions.ror}) and OpenAlex institution ID (\texttt{institutions.id}), (c) document-type breakdowns via \texttt{group\_by=type}, (d) DOI presence (\texttt{has\_doi:true}), and (e) Open Access status (\texttt{is\_oa:true}). We define the \emph{phantom gap} as:
+\[
+\Delta_{\text{gap}} = \text{works\_count}_{\text{profile}} - \text{works}_{\text{strict\_ROR}}, \qquad
+\text{Gap\%} = \frac{\Delta_{\text{gap}}}{\text{works\_count}_{\text{profile}}} \times 100.
+\]
+
+\subsection{Component 2: Full-Corpus UNAH Audit}
+For UNAH (\texttt{ror:03xyve152} / \texttt{I169009895}), we extracted the complete strict-ROR corpus (\texttt{unah\_works.jsonl}, $N=5{,}316$ works; \texttt{unah\_researchers.json}, $3{,}817$ unique local authors) and performed an exact set-difference check between \texttt{institutions.id} and \texttt{authorships.institutions.ror} (\texttt{unah\_ror\_gap\_audit.json}). We also audited duplicate OpenAlex IDs, duplicate DOIs, negative citations, null publication years, future-dated records ($\ge 2027$), and candidate duplicate author profiles via normalized-name clustering.
+
+\subsection{Component 3: Regional ORCID Mirage Audit}
+Using \texttt{pipeline/audit\_crossref\_and\_orcid.py}, we drew deterministic random samples ($n=200$ works per university, $\text{seed}=42$) from six flagship institutions (UNAH, UES, UCA El Salvador, UNAN-Managua, UCR, and USAC Guatemala). For each sample, we compared \emph{work-level ORCID visibility} (percentage of works with $\ge 1$ ORCID on any author, local or international) against \emph{local unique-author ORCID adoption} (percentage of unique target-ROR authors carrying a verified ORCID). We define the \emph{ORCID Mirage} gap in percentage points (pp) as:
+\[
+M_{\text{ORCID}} = \text{ORCID\%}_{\text{work-any}} - \text{ORCID\%}_{\text{local-author}}.
+\]
+
+\subsection{Component 4: Independent Crossref Cross-Validation}
+From UNAH's non-Zenodo DOI-bearing corpus, we sampled $n=40$ DOIs deterministically ($\text{seed}=42$) and queried \texttt{api.crossref.org/works/\{doi\}}. We recorded resolution rate, title token-Jaccard similarity ($\ge 0.75$), document-type family agreement, exact and $\pm 1$-year publication-year agreement, Crossref work-level ORCID presence, and citation count differences (OpenAlex \texttt{cited\_by\_count} vs.\ Crossref \texttt{is-referenced-by-count}).
+
+% ==========================================================================
+\section{Results}
+
+\subsection{Profile-vs-\texttt{/works} Inflation Across 12 Central American Universities}
+Table~\ref{tab:regional-gaps} summarizes the live regional discrepancy audit (\texttt{central\_america\_gap\_audit.json}). Across all 12 institutions, OpenAlex profile counters sum to \textbf{156,159} works compared to \textbf{125,962} queryable strict-ROR \texttt{/works} records---a total phantom gap of \textbf{30,197 works (+19.34\%)}.
+
+\begin{table}[htbp]
+\centering
+\caption{OpenAlex cached profile \texttt{works\_count} vs.\ live strict-ROR \texttt{/works} across 12 flagship Central American institutions (snapshot: December 21, 2026).}
+\label{tab:regional-gaps}
+\small
+\begin{tabular}{llrrrrrr}
+\toprule
+\textbf{CC} & \textbf{Institution (ROR)} & \textbf{Profile} & \textbf{Live /works} & \textbf{Gap \%} & \textbf{Articles} & \textbf{Diss.} & \textbf{DOI \%} \\
+\midrule
+SV & University of El Salvador (\texttt{03sbpft28}) & 21,259 & 10,382 & +51.16\% & 3,169 & 6,798 & 19.09\% \\
+NI & UNAN-Managua (\texttt{04084tn63}) & 14,979 & 7,508 & +49.88\% & 2,926 & 4,306 & 38.99\% \\
+CR & Universidad Nacional (\texttt{01t466c14}) & 12,793 & 9,603 & +24.94\% & 7,977 & 313 & 76.51\% \\
+NI & National Agrarian Univ.\ (\texttt{02gne5439}) & 3,605 & 3,003 & +16.70\% & 601 & 2,376 & 17.58\% \\
+CR & TEC Costa Rica (\texttt{04zhrfn38}) & 10,313 & 8,624 & +16.38\% & 3,923 & 3,391 & 51.39\% \\
+CR & Univ.\ de Costa Rica (\texttt{02yzgww51}) & 47,540 & 42,750 & +10.08\% & 33,210 & 4,107 & 67.82\% \\
+CR & UNED Costa Rica (\texttt{0529rbt18}) & 7,171 & 6,589 & +8.12\% & 5,451 & 92 & 87.39\% \\
+BZ & University of Belize (\texttt{00fgcap50}) & 428 & 404 & +5.61\% & 303 & 1 & 87.87\% \\
+PA & Universidad de Panam\'a (\texttt{0070j0q91}) & 9,696 & 9,366 & +3.40\% & 8,569 & 2 & 74.36\% \\
+HN & UNAH (\texttt{03xyve152}) & 5,458 & 5,315 & +2.62\% & 4,312 & 2 & 94.24\% \\
+GT & USAC Guatemala (\texttt{01b4w2923}) & 16,071 & 15,693 & +2.35\% & 5,704 & 8,911 & 36.85\% \\
+SV & UCA El Salvador (\texttt{02bhgkk43}) & 6,846 & 6,725 & +1.77\% & 5,911 & 47 & 95.91\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Ranking Inversion.} Raw OpenAlex \texttt{works\_count} makes UES appear nearly $4\times$ larger than UNAH (21,259 vs.\ 5,458) and UNAN-Managua $2.7\times$ larger (14,979 vs.\ 5,458). Inspecting document types exposes the cause: 65.48\% of UES's queryable records (6,798) and 57.35\% of UNAN-Managua's (4,306) are \texttt{dissertation} items, accompanied by sharply depressed DOI coverage (19.09\% and 38.99\%, respectively). When restricted to peer-reviewed \texttt{type:article} records, \textbf{UNAH (4,312) surpasses TEC Costa Rica (3,923), UES (3,169), and UNAN-Managua (2,926)}, while UCA El Salvador (5,911) and USAC (5,704) also overtake TEC CR, UES, and UNAN-Managua.
+
+\textbf{Anatomy of the UES Anomaly.} A year-by-year probe of UES (\texttt{I51361536}) revealed that OpenAlex's profile \texttt{counts\_by\_year} reported 1,660 works in 2022 and 1,604 in 2023, whereas live \texttt{/works} returned only 208 and 231 works respectively ($8.0\times$ and $6.9\times$ inflation). Moreover, 6,810 of UES's 10,382 queryable records originated from a single source (\emph{Institutional Repository of the University of El Salvador}), and the profile's \texttt{cited\_by\_count} (21,261) closely mirrored its inflated \texttt{works\_count} (21,259; ratio $1.0001$).
+
+\subsection{Full-Corpus UNAH Integrity Audit}
+Internal consistency checks across UNAH's 5,316-work snapshot (\texttt{unah\_works.jsonl}) confirmed \textbf{zero} duplicate OpenAlex IDs, \textbf{zero} duplicate DOIs (5,010 unique DOIs, 94.24\%), \textbf{zero} negative citations, and an exact citation sum match of \textbf{47,961}. Crucially, the exact set difference between \texttt{institutions.id} and strict \texttt{authorships.institutions.ror} returned \textbf{zero missing records} (\texttt{5,316 vs.\ 5,316}), confirming that UNAH's 143-work discrepancy against its cached profile counter (5,459 at extraction time; 5,458 on Dec~21 live probe) originates from OpenAlex's profile rollup cache rather than missing ROR links. Two edge cases were verified as non-bugs: two \texttt{2027}-dated records correspond to legitimate early-access/future-dated DOIs (\texttt{10.3391/mbi.2027.18.26-018} and \texttt{10.5281/zenodo.25240198}), and four records carry \texttt{publication\_year = null}. Author clustering flagged \textbf{50 candidate duplicate clusters} spanning \textbf{102 author profiles}.
+
+\subsection{The Regional ORCID Mirage}
+Table~\ref{tab:orcid-mirage} compares work-level ORCID presence against unique local-author ORCID adoption across six flagship universities ($n=200$ seeded works each).
+
+\begin{table}[htbp]
+\centering
+\caption{ORCID Mirage comparison across six flagship Central American universities (seeded OpenAlex samples, $n=200$, $\text{seed}=42$).}
+\label{tab:orcid-mirage}
+\small
+\begin{tabular}{llrrrrr}
+\toprule
+\textbf{CC} & \textbf{Institution} & \textbf{Work ORCID \%} & \textbf{Local Author \%} & \textbf{Mirage (pp)} & \textbf{Local Authors} & \textbf{Diss.\ \%} \\
+\midrule
+CR & Universidad de Costa Rica & 70.50\% & 56.36\% & +14.14 & 275 & 9.0\% \\
+SV & University of El Salvador & 22.00\% & 9.69\% & +12.31 & 423 & 62.5\% \\
+HN & UNAH (sample $n=200$) & 81.50\% & 69.46\% & +12.04 & 334 & 0.5\% \\
+NI & UNAN-Managua & 40.00\% & 29.34\% & +10.66 & 334 & 56.5\% \\
+GT & USAC Guatemala & 24.00\% & 23.62\% & +0.38 & 254 & 54.0\% \\
+SV & UCA El Salvador & 18.00\% & 26.35\% & $-8.35$ & 148 & 2.0\% \\
+\midrule
+HN & \emph{UNAH (full corpus, $N=5{,}316$)} & \emph{79.76\%} & \emph{43.65\%} & \emph{+36.11} & \emph{3,817} & \emph{0.04\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In four of the six institutions, reporting work-level ORCID presence overstates local unique-author ORCID adoption by \textbf{+10.66 to +14.14 percentage points} in uniform samples---and by \textbf{+36.11\,pp} across UNAH's complete corpus, where 2,151 of 3,817 linked researchers (56.35\%) still lack an ORCID despite 79.76\% of works displaying at least one ORCID via international co-authors. UCA El Salvador displays the inverse pattern ($-8.35$\,pp), consistent with a smaller core of ORCID-verified authors contributing across multiple works lacking deposited author IDs.
+
+\subsection{Independent Crossref Cross-Validation}
+Across a reproducible random sample of $n=40$ non-Zenodo UNAH DOIs ($\text{seed}=42$), \textbf{38/40 (95.0\%)} resolved in Crossref. Among resolved records, title agreement (token Jaccard $\ge 0.75$) reached \textbf{92.11\%}, document-type family agreement \textbf{86.84\%}, and exact publication-year agreement \textbf{84.21\%}. Notably, Crossref reported work-level ORCID metadata on only \textbf{47.37\%} of resolved DOIs---far below OpenAlex's $\sim$80\% work-level rate---demonstrating that OpenAlex actively enriches ORCID linkages beyond publisher Crossref deposits. On the exact same 38 DOIs, OpenAlex counted \textbf{287 citations} versus \textbf{182 in Crossref (+57.7\%)}, reflecting OpenAlex's broader reference-graph coverage.
+
+% ==========================================================================
+\section{Discussion and Threats to Validity}
+\paragraph{Policy Implications.} Institutional evaluators, university rankings, and national science councils relying on raw OpenAlex \texttt{works\_count} risk severely misordering universities whose institutional repositories deposit large volumes of unlinked theses. We recommend three minimum reporting standards: (1) always query live \texttt{/works} endpoints rather than cached profile counters, (2) report document-type-stratified counts (separating \texttt{article} from \texttt{dissertation}), and (3) pair work-level PID metrics with unique local-author identifier rates.
+
+\paragraph{Limitations.} OpenAlex and Crossref are live, continuously updated graphs; exact counts fluctuate slightly day-to-day (e.g., UNAH's profile shifted from 5,459 to 5,458 between December 20 and December 21, 2026). All regional comparisons therefore record explicit UTC snapshot timestamps. The Crossref validation sample ($n=40$) provides a reproducible cross-source check but should be scaled across multiple countries in future work. Finally, normalized-name duplicate clustering flags \emph{candidate} duplicates rather than ground-truth identity merges.
+
+% ==========================================================================
+\section{Data Availability and AI-Assistance Disclosure}
+All source code, unit tests (21/21 passing), regional audit scripts, reproducible JSON snapshots, and the live interactive observatory (\url{https://leonel59.github.io/Astrolabe/}) are openly available under the MIT License at \url{https://github.com/Leonel59/Astrolabe} and permanently archived on Zenodo at \href{https://doi.org/10.5281/zenodo.25474533}{doi:10.5281/zenodo.25474533} (version \texttt{v0.1.0}; concept DOI \href{https://doi.org/10.5281/zenodo.25474532}{10.5281/zenodo.25474532}).
+
+\textbf{AI-Assistance Disclosure.} Generative AI coding and editing assistants were used to assist with script scaffolding, LaTeX formatting, and language polishing. All API queries, audit scripts, statistical calculations, unit tests, and final scientific claims were executed, verified against raw JSON outputs, and approved by the author.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}
