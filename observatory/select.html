@@ -319,7 +319,11 @@
     function openReveal(inst) {
       const center = document.getElementById("orbit-center");
       if (inst.logo_asset) {
-        center.innerHTML = `<img src="${esc(inst.logo_asset)}" alt="${esc(inst.name)}" />`;
+        const isDarkBgLogo = inst.ror_code === "03xyve152";
+        const bgStyle = isDarkBgLogo
+          ? ""
+          : "background:rgba(242,237,226,0.95);padding:10px 14px;border-radius:10px;box-shadow:0 0 24px rgba(232,152,62,0.28);";
+        center.innerHTML = `<img src="${esc(inst.logo_asset)}" alt="${esc(inst.name)}" style="${bgStyle}" />`;
       } else {
         const mono = inst.acronym || inst.name.split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
         center.innerHTML = `<div class="monogram">${esc(mono.slice(0, 5))}</div>`;

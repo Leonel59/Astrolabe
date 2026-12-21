@@ -497,12 +497,12 @@
     <div class="hero-head">
       <div style="flex:1;min-width:290px;">
         <div class="eyebrow" data-i18n="hero_eyebrow">Open Scientometrics · Live OpenAlex Snapshot</div>
-        <h1 class="hero" id="hero-title">Mapping the scientific footprint of <span id="inst-short">UNAH</span> in the open.</h1>
+        <h1 class="hero" id="hero-title">Loading <span id="inst-short">Observatory</span>…</h1>
         <p class="lead" data-i18n="hero_lead">Verifiable scientometrics-as-code built exclusively on <code>OpenAlex</code>, <code>ROR</code>, <code>ORCID</code>, and <code>DOI</code> — uniting monograph storytelling with full command-center telemetry.</p>
       </div>
-      <!-- Official UNAH Institutional Logo (exact artwork, warm ivory tint) -->
-      <div class="unah-badge" title="Universidad Nacional Autónoma de Honduras">
-        <img src="../assets/unah-logo.png" alt="Universidad Nacional Autónoma de Honduras (UNAH)" />
+      <!-- Dynamic Official Institutional Logo (hidden until institution resolves!) -->
+      <div class="unah-badge" id="inst-logo-wrap" style="display:none;">
+        <img id="inst-logo-img" src="" alt="" />
       </div>
     </div>
     <div class="hero-meta" id="hero-meta">Loading real snapshot…</div>
@@ -1318,9 +1318,10 @@ python3 -m unittest discover -s tests -v</pre>
       const cat = await fetch("./data/central_america_institutions.json").then((r) => r.json());
       const entry = cat.institutions.find((i) => i.ror_code === rorCode);
       const rorUrl = entry ? entry.ror : `https://ror.org/${rorCode}`;
+      const sel = "id,doi,title,publication_year,type,cited_by_count,open_access,language,primary_topic,authorships";
       const [inst, worksResp] = await Promise.all([
-        fetch(`https://api.openalex.org/institutions/${encodeURIComponent(rorUrl)}`).then((r) => r.json()),
-        fetch(`https://api.openalex.org/works?filter=authorships.institutions.ror:${encodeURIComponent(rorUrl)}&per-page=200&page=1`).then((r) => r.json()),
+        fetch(`https://api.openalex.org/institutions/${encodeURIComponent(rorUrl)}?select=id,ror,display_name,country_code,geo,works_count,cited_by_count`).then((r) => { if (!r.ok) throw new Error(`OpenAlex institution HTTP ${r.status}`); return r.json(); }),
+        fetch(`https://api.openalex.org/works?filter=authorships.institutions.ror:${encodeURIComponent(rorUrl)}&select=${sel}&per-page=200&page=1`).then((r) => { if (!r.ok) throw new Error(`OpenAlex works HTTP ${r.status}`); return r.json(); }),
       ]);
       const works = worksResp.results || [];
       const targetSid = (inst.id || "").split("/").pop();
@@ -1410,13 +1411,24 @@ python3 -m unittest discover -s tests -v</pre>
       };
       const res = { summary: { total_researchers: researcherList.length, with_orcid: withO, missing_orcid: researcherList.length - withO, orcid_pct: pct(withO, researcherList.length), candidate_duplicate_clusters: 0, profiles_in_duplicate_clusters: 0 }, candidate_duplicates: [], researchers: researcherList };
       const gap = { summary: { works_by_openalex_id: works.length, works_by_strict_ror: works.length, only_in_openalex_id: 0, only_in_strict_ror: 0 } };
-      // Hide UNAH logo for other institutions (never reuse another university's logo!)
-      const badge = document.querySelector(".unah-badge");
-      if (badge) badge.style.display = "none";
-      const instShort = document.getElementById("inst-short");
-      if (instShort) instShort.textContent = (entry?.acronym || inst.display_name || rorCode);
-      I18N.en.hero_title = `Mapping the scientific footprint of <span id="inst-short">${esc(entry?.acronym || inst.display_name)}</span> in the open.`;
-      I18N.es.hero_title = `Mapeando la huella científica de <span id="inst-short">${esc(entry?.acronym || inst.display_name)}</span> en abierto.`;
+      // Show THIS institution's verified official logo if available (light pedestal for non-UNAH logos so dark ink pops cleanly!)
+      const badge = document.getElementById("inst-logo-wrap");
+      const logoImg = document.getElementById("inst-logo-img");
+      if (badge && logoImg && entry?.logo_asset) {
+        logoImg.src = entry.logo_asset;
+        logoImg.alt = inst.display_name || rorCode;
+        badge.title = inst.display_name || rorCode;
+        badge.style.background = entry.ror_code === "03xyve152"
+          ? "linear-gradient(135deg, rgba(232,152,62,0.08), rgba(11,14,19,0.82))"
+          : "rgba(242,237,226,0.94)";
+        badge.style.padding = entry.ror_code === "03xyve152" ? "14px 20px" : "12px 18px";
+        badge.style.display = "flex";
+      } else if (badge) {
+        badge.style.display = "none";
+      }
+      const shortLabel = entry?.acronym || inst.display_name || rorCode;
+      I18N.en.hero_title = `Mapping the scientific footprint of <span id="inst-short">${esc(shortLabel)}</span> in the open.`;
+      I18N.es.hero_title = `Mapeando la huella científica de <span id="inst-short">${esc(shortLabel)}</span> en abierto.`;
       return [obs, res, gap];
     }
 
@@ -1425,35 +1437,49 @@ python3 -m unittest discover -s tests -v</pre>
       const params = new URLSearchParams(window.location.search);
       const rorParam = (params.get("ror") || "").replace(/^https?:\/\/ror\.org\//, "").trim();
       let obs, res, gap;
-      if (rorParam && rorParam !== "03xyve152") {
-        [obs, res, gap] = await loadLiveInstitution(rorParam);
-        // Render map, timeline, tables, researchers from live data
-        state.researchers = res.researchers;
-        document.getElementById("search-researcher").addEventListener("input", applyResearcherFilters);
-        document.getElementById("filter-orcid").addEventListener("change", applyResearcherFilters);
-        document.getElementById("sort-researcher").addEventListener("change", applyResearcherFilters);
-        document.getElementById("prev-page").addEventListener("click", () => { state.page--; renderResearchersPage(); });
-        document.getElementById("next-page").addEventListener("click", () => { state.page++; renderResearchersPage(); });
-        applyResearcherFilters();
-        document.getElementById("partners-tbody").innerHTML = obs.partners.slice(0, 15).map((p) => `<tr><td>${esc(p.name)}</td><td style="font-family:var(--mono);color:var(--amber);">${esc(p.country_code || "—")}</td><td class="num">${fmt(p.shared_works)}</td><td class="num">${fmt(p.shared_citations)}</td></tr>`).join("");
-        const maxC = obs.countries[0]?.shared_works || 1;
-        document.getElementById("countries-tbody").innerHTML = obs.countries.slice(0, 15).map((c) => `<tr><td style="font-family:var(--mono);">${esc(c.country_code)}</td><td class="num">${fmt(c.shared_works)}</td><td class="num">${fmt(c.shared_citations)}</td><td class="bar-cell"><div class="bar-bg"><div class="bar-fill" style="width:${(c.shared_works / maxC) * 100}%"></div></div></td></tr>`).join("");
-        const maxT = obs.breakdowns.primary_topics[0]?.count || 1;
-        document.getElementById("topics-tbody").innerHTML = obs.breakdowns.primary_topics.slice(0, 15).map((t) => `<tr><td>${esc(t.topic)}</td><td class="num">${fmt(t.count)}</td><td class="bar-cell"><div class="bar-bg"><div class="bar-fill" style="width:${(t.count / maxT) * 100}%"></div></div></td></tr>`).join("");
-        document.getElementById("doctypes-tbody").innerHTML = obs.breakdowns.document_types.slice(0, 6).map((d) => `<tr><td>${esc(d.type)}</td><td class="num">${fmt(d.count)}</td></tr>`).join("");
-        document.getElementById("languages-tbody").innerHTML = obs.breakdowns.languages.slice(0, 6).map((l) => `<tr><td style="font-family:var(--mono);">${esc(l.language)}</td><td class="num">${fmt(l.count)}</td></tr>`).join("");
-        renderTimeline(obs);
-        renderMap(obs);
-      } else {
-        await boot();
-        [obs, res, gap] = await Promise.all([
-          fetch("./data/unah_observatory.json").then((r) => r.json()),
-          fetch("./data/unah_researchers.json").then((r) => r.json()),
-          fetch("./data/unah_ror_gap_audit.json").then((r) => r.json()),
-        ]);
+      try {
+        if (rorParam && rorParam !== "03xyve152") {
+          [obs, res, gap] = await loadLiveInstitution(rorParam);
+          state.researchers = res.researchers;
+          document.getElementById("search-researcher").addEventListener("input", applyResearcherFilters);
+          document.getElementById("filter-orcid").addEventListener("change", applyResearcherFilters);
+          document.getElementById("sort-researcher").addEventListener("change", applyResearcherFilters);
+          document.getElementById("prev-page").addEventListener("click", () => { state.page--; renderResearchersPage(); });
+          document.getElementById("next-page").addEventListener("click", () => { state.page++; renderResearchersPage(); });
+          applyResearcherFilters();
+          document.getElementById("partners-tbody").innerHTML = obs.partners.slice(0, 15).map((p) => `<tr><td>${esc(p.name)}</td><td style="font-family:var(--mono);color:var(--amber);">${esc(p.country_code || "—")}</td><td class="num">${fmt(p.shared_works)}</td><td class="num">${fmt(p.shared_citations)}</td></tr>`).join("");
+          const maxC = obs.countries[0]?.shared_works || 1;
+          document.getElementById("countries-tbody").innerHTML = obs.countries.slice(0, 15).map((c) => `<tr><td style="font-family:var(--mono);">${esc(c.country_code)}</td><td class="num">${fmt(c.shared_works)}</td><td class="num">${fmt(c.shared_citations)}</td><td class="bar-cell"><div class="bar-bg"><div class="bar-fill" style="width:${(c.shared_works / maxC) * 100}%"></div></div></td></tr>`).join("");
+          const maxT = obs.breakdowns.primary_topics[0]?.count || 1;
+          document.getElementById("topics-tbody").innerHTML = obs.breakdowns.primary_topics.slice(0, 15).map((t) => `<tr><td>${esc(t.topic)}</td><td class="num">${fmt(t.count)}</td><td class="bar-cell"><div class="bar-bg"><div class="bar-fill" style="width:${(t.count / maxT) * 100}%"></div></div></td></tr>`).join("");
+          document.getElementById("doctypes-tbody").innerHTML = obs.breakdowns.document_types.slice(0, 6).map((d) => `<tr><td>${esc(d.type)}</td><td class="num">${fmt(d.count)}</td></tr>`).join("");
+          document.getElementById("languages-tbody").innerHTML = obs.breakdowns.languages.slice(0, 6).map((l) => `<tr><td style="font-family:var(--mono);">${esc(l.language)}</td><td class="num">${fmt(l.count)}</td></tr>`).join("");
+          renderTimeline(obs);
+          renderMap(obs);
+        } else {
+          // Flagship UNAH local snapshot + show official UNAH logo
+          const badge = document.getElementById("inst-logo-wrap");
+          const logoImg = document.getElementById("inst-logo-img");
+          if (badge && logoImg) {
+            logoImg.src = "../assets/unah-logo.png";
+            logoImg.alt = "Universidad Nacional Autónoma de Honduras (UNAH)";
+            badge.title = "Universidad Nacional Autónoma de Honduras";
+            badge.style.display = "flex";
+          }
+          await boot();
+          [obs, res, gap] = await Promise.all([
+            fetch("./data/unah_observatory.json").then((r) => r.json()),
+            fetch("./data/unah_researchers.json").then((r) => r.json()),
+            fetch("./data/unah_ror_gap_audit.json").then((r) => r.json()),
+          ]);
+        }
+        CACHED_OBS = obs; CACHED_RES = res; CACHED_GAP = gap;
+        setLang(CURRENT_LANG);
+      } catch (err) {
+        console.error("Astrolabe load error:", err);
+        document.getElementById("hero-title").textContent = CURRENT_LANG === "es" ? "No se pudo cargar la institución" : "Failed to load institution";
+        document.getElementById("hero-meta").textContent = String(err.message || err);
       }
-      CACHED_OBS = obs; CACHED_RES = res; CACHED_GAP = gap;
-      setLang(CURRENT_LANG);
     }
     bootWithCache();
   </script>
