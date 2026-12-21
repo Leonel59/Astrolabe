@@ -1,0 +1,22 @@
+{
+  "schema_version": "0.1.0",
+  "generated_at": "2026-12-21T03:33:49Z",
+  "institution": {
+    "name": "Universidad Nacional Autónoma de Honduras",
+    "openalex_id": "https://openalex.org/I169009895",
+    "ror": "https://ror.org/03xyve152",
+    "profile_works_count": 5459
+  },
+  "summary": {
+    "works_by_openalex_id": 5316,
+    "works_by_strict_ror": 5316,
+    "only_in_openalex_id": 0,
+    "only_in_strict_ror": 0,
+    "gap_total_citations": 0,
+    "gap_with_doi": 0,
+    "gap_missing_ror_on_target": 0
+  },
+  "by_year": {},
+  "by_type": [],
+  "gap_works": []
+}
