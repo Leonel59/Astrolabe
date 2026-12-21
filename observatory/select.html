@@ -267,7 +267,7 @@
         subhead: "Explora las instituciones de educación superior de los 7 países de Centroamérica indexadas con ROR y OpenAlex.",
         ph: "Buscar universidad, sigla (UNAH, UCR, USAC…), país o ROR…",
         all: "Todos", countries: "Países", insts: "Universidades", works: "Obras", cites: "Citas",
-        full: "Atlas completo", live: "Vista OpenAlex en vivo", open: "Abrir Atlas →", close: "Cerrar",
+        full: "Vista OpenAlex", live: "Vista OpenAlex", open: "Abrir Atlas →", close: "Cerrar",
         nores: "No se encontraron universidades con ese filtro.",
       },
       en: {
@@ -276,7 +276,7 @@
         subhead: "Explore higher-education institutions across all 7 Central American countries indexed with ROR and OpenAlex.",
         ph: "Search university, acronym (UNAH, UCR, USAC…), country, or ROR…",
         all: "All", countries: "Countries", insts: "Universities", works: "Works", cites: "Citations",
-        full: "Full local atlas", live: "Live OpenAlex view", open: "Open Atlas →", close: "Close",
+        full: "OpenAlex view", live: "OpenAlex view", open: "Open Atlas →", close: "Close",
         nores: "No universities match your filter.",
       },
     };
@@ -349,11 +349,11 @@
       });
       const grid = document.getElementById("grid");
       grid.innerHTML = list.map((i, idx) => `
-        <article class="card ${i.has_local_snapshot ? "flagship" : ""}" data-ror="${esc(i.ror_code)}">
+        <article class="card" data-ror="${esc(i.ror_code)}">
           <div>
             <div class="c-top">
               <span class="cc">${esc(i.country_code)} · ${esc(i.city || i.country_name)}</span>
-              <span class="badge ${i.has_local_snapshot ? "ok" : ""}">${i.has_local_snapshot ? t("full") : t("live")}</span>
+              <span class="badge">${t("live")}</span>
             </div>
             <div class="c-name">${esc(i.name)}</div>
           </div>

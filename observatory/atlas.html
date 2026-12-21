@@ -900,13 +900,14 @@ python3 -m unittest discover -s tests -v</pre>
         .domain([1, Math.max(10, topCountry?.shared_works || 750)])
         .interpolator(d3.interpolateRgbBasis(["#181c26", "#5c3f1d", "#b87a2d", "#e8983e"]));
 
+      const hostCode = (obs.institution.country_code || "HN").toUpperCase();
       try {
         const topo = await fetch("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json").then((r) => r.json());
         g.append("g").selectAll("path").data(topojson.feature(topo, topo.objects.countries).features).join("path")
           .attr("d", path)
           .attr("fill", (d) => {
             const a2 = NUM_TO_A2[String(d.id).padStart(3, "0")];
-            if (a2 === "HN") return "#f2ede2";
+            if (a2 === hostCode) return "#f2ede2";
             const rec = cmap.get(a2);
             return rec ? heatColor(Math.max(1, rec.shared_works)) : "#10131b";
           })
@@ -915,9 +916,9 @@ python3 -m unittest discover -s tests -v</pre>
           .on("mousemove", (e, d) => {
             const a2 = NUM_TO_A2[String(d.id).padStart(3, "0")];
             const rec = cmap.get(a2);
-            if (a2 === "HN") showTT(e, `<div class="tt-name">Honduras (Host)</div><div class="tt-meta">${fmt(obs.summary.works_strict_ror)} total works</div>`);
-            else if (rec) showTT(e, `<div class="tt-name">${esc(d.properties?.name || a2)} (${a2})</div><div class="tt-meta">${fmt(rec.shared_works)} shared works · ${fmt(rec.shared_citations)} cites</div>`);
-            else showTT(e, `<div class="tt-name">${esc(d.properties?.name || "Region")}</div><div class="tt-sub">Not in top choropleth lookup</div>`);
+            if (a2 === hostCode) showTT(e, `<div class="tt-name">${esc(d.properties?.name || hostCode)} (${CURRENT_LANG === "es" ? "Sede" : "Host"})</div><div class="tt-meta">${fmt(obs.summary.works_strict_ror)} ${tr("works_w")}</div>`);
+            else if (rec) showTT(e, `<div class="tt-name">${esc(d.properties?.name || a2)} (${a2})</div><div class="tt-meta">${fmt(rec.shared_works)} ${tr("works_w")} · ${fmt(rec.shared_citations)} ${tr("cites_w")}</div>`);
+            else showTT(e, `<div class="tt-name">${esc(d.properties?.name || "Region")}</div><div class="tt-sub">${CURRENT_LANG === "es" ? "Sin datos en mapa de calor" : "Not in top choropleth lookup"}</div>`);
           })
           .on("mouseleave", hideTT);
       } catch {}
@@ -1158,7 +1159,7 @@ python3 -m unittest discover -s tests -v</pre>
         verified: "Verified", missing: "Missing", orcid_ok: "ORCID ✓", orcid_missing: "ORCID missing",
         works_w: "works", cites_w: "cites", countries_w: "countries",
         kpi_works: "Works (Strict ROR)", kpi_profile: "Profile", kpi_cites: "Total Citations", kpi_sum: "OpenAlex sum",
-        kpi_doi: "DOI Coverage", kpi_orcid: "UNAH Author ORCID", kpi_oa: "Open Access", kpi_intl: "International",
+        kpi_doi: "DOI Coverage", kpi_orcid: "Author ORCID", kpi_oa: "Open Access", kpi_intl: "International",
         kpi_partners: "Partner Insts", kpi_geo: "geo-mapped",
         aud_k1: "Profile Rollup", aud_k2: "Live Works (ID)", aud_k3: "Live Works (ROR)", aud_k4: "ID vs ROR Diff",
         aud_k4s: "Exact set match!", aud_k5: "Raw Affiliations", aud_k6: "Duplicate Authors",
@@ -1203,7 +1204,7 @@ python3 -m unittest discover -s tests -v</pre>
         verified: "Verificado", missing: "Sin ORCID", orcid_ok: "ORCID ✓", orcid_missing: "Sin ORCID",
         works_w: "obras", cites_w: "citas", countries_w: "países",
         kpi_works: "Obras (ROR estricto)", kpi_profile: "Perfil", kpi_cites: "Citas Totales", kpi_sum: "Suma OpenAlex",
-        kpi_doi: "Cobertura DOI", kpi_orcid: "ORCID Autores UNAH", kpi_oa: "Acceso Abierto", kpi_intl: "Internacional",
+        kpi_doi: "Cobertura DOI", kpi_orcid: "ORCID Autores", kpi_oa: "Acceso Abierto", kpi_intl: "Internacional",
         kpi_partners: "Inst. Socias", kpi_geo: "geolocalizadas",
         aud_k1: "Total del Perfil", aud_k2: "Obras en vivo (ID)", aud_k3: "Obras en vivo (ROR)", aud_k4: "Dif. ID vs ROR",
         aud_k4s: "¡Conjuntos exactos!", aud_k5: "Afiliaciones únicas", aud_k6: "Autores duplicados",
@@ -1218,13 +1219,19 @@ python3 -m unittest discover -s tests -v</pre>
       if (!CACHED_OBS || !CACHED_RES || !CACHED_GAP) return;
       const obs = CACHED_OBS, res = CACHED_RES, gap = CACHED_GAP;
       const s = obs.summary, gs = gap.summary;
+      const instLabel = (obs.institution.name || "—");
+      const rorShort = (obs.institution.ror || "").replace(/^https?:\/\/ror\.org\//, "") || "—";
+      const hostCC = (obs.institution.country_code || "HN").toUpperCase();
+
+      const hostLeg = document.querySelector('[data-i18n="leg_host"]');
+      if (hostLeg) hostLeg.textContent = CURRENT_LANG === "es" ? `■ ${hostCC} (Sede)` : `■ ${hostCC} (Host)`;
 
       document.getElementById("atlas-title").innerHTML = CURRENT_LANG === "es"
         ? `Una universidad conectada con <span id="country-num">${fmt(s.partner_countries_count)}</span> países.`
         : `One university connected to <span id="country-num">${fmt(s.partner_countries_count)}</span> countries.`;
       document.getElementById("res-title").innerHTML = CURRENT_LANG === "es"
-        ? `Los <span id="researchers-total-head">${fmt(res.summary.total_researchers)}</span> perfiles de investigadores vinculados a la UNAH`
-        : `All <span id="researchers-total-head">${fmt(res.summary.total_researchers)}</span> UNAH-linked researcher profiles`;
+        ? `Los <span id="researchers-total-head">${fmt(res.summary.total_researchers)}</span> perfiles de investigadores vinculados a ${esc(instLabel)}`
+        : `All <span id="researchers-total-head">${fmt(res.summary.total_researchers)}</span> researcher profiles linked to ${esc(instLabel)}`;
 
       document.getElementById("hero-meta").innerHTML =
         `<strong>${esc(obs.institution.name)}</strong> · <a href="${esc(obs.institution.ror)}" target="_blank" rel="noreferrer">${esc(obs.institution.ror.replace("https://",""))}</a> · <a href="${esc(obs.institution.openalex_id)}" target="_blank" rel="noreferrer">${esc(obs.institution.openalex_id.replace("https://openalex.org/",""))}</a> · ${tr("snapshot")} ${esc(obs.generated_at)}`;
@@ -1248,11 +1255,11 @@ python3 -m unittest discover -s tests -v</pre>
 
       const missingPct = (100 - s.target_authors_orcid_pct).toFixed(2);
       document.getElementById("gap-headline").textContent = CURRENT_LANG === "es"
-        ? `El ${missingPct}% de los investigadores vinculados a la UNAH no tiene ORCID.`
-        : `${missingPct}% of UNAH-linked researchers lack an ORCID.`;
+        ? `El ${missingPct}% de los investigadores vinculados a ${instLabel} no tiene ORCID.`
+        : `${missingPct}% of researchers linked to ${instLabel} lack an ORCID.`;
       document.getElementById("gap-body").textContent = CURRENT_LANG === "es"
-        ? `De ${fmt(res.summary.total_researchers)} investigadores vinculados al ROR 03xyve152, ${fmt(res.summary.with_orcid)} tienen ORCID verificado y ${fmt(res.summary.missing_orcid)} no — aunque el ${s.orcid_pct}% de las obras muestre al menos un ORCID gracias a coautores internacionales.`
-        : `Out of ${fmt(res.summary.total_researchers)} researchers linked to ROR 03xyve152, ${fmt(res.summary.with_orcid)} carry a verified ORCID and ${fmt(res.summary.missing_orcid)} do not — even though ${s.orcid_pct}% of works display at least one ORCID thanks to international co-authors.`;
+        ? `De ${fmt(res.summary.total_researchers)} investigadores vinculados al ROR ${rorShort}, ${fmt(res.summary.with_orcid)} tienen ORCID verificado y ${fmt(res.summary.missing_orcid)} no — aunque el ${s.orcid_pct}% de las obras muestre al menos un ORCID gracias a coautores internacionales.`
+        : `Out of ${fmt(res.summary.total_researchers)} researchers linked to ROR ${rorShort}, ${fmt(res.summary.with_orcid)} carry a verified ORCID and ${fmt(res.summary.missing_orcid)} do not — even though ${s.orcid_pct}% of works display at least one ORCID thanks to international co-authors.`;
 
       // Spotlight
       const spot = document.getElementById("spotlight");
