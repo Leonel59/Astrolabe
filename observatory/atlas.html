@@ -478,6 +478,7 @@
       <nav class="jump">
         <a href="#atlas" data-i18n="nav_atlas">Atlas</a>
         <a href="#timeline" data-i18n="nav_timeline">Timeline</a>
+        <a href="#featured" data-i18n="nav_featured">Featured</a>
         <a href="#researchers" data-i18n="nav_researchers">Researchers</a>
         <a href="#network" data-i18n="nav_partners">Partners</a>
         <a href="#audit" data-i18n="nav_audit">Rosetta Audit</a>
@@ -559,6 +560,14 @@
       <h3 id="gap-headline">Loading ORCID visibility gap…</h3>
       <p id="gap-body"></p>
     </div>
+  </section>
+
+  <!-- FEATURED / HIGH-IMPACT ARTICLES -->
+  <section class="band" id="featured">
+    <div class="eyebrow" data-i18n="feat_eyebrow">02B · Featured Research</div>
+    <h2 class="sec-title" data-i18n="feat_title">Highest-impact publications &amp; DOIs</h2>
+    <p class="lead" data-i18n="feat_lead">Top cited works indexed in OpenAlex for this institution — direct links to verified DOIs.</p>
+    <div class="cards-3" id="featured-grid"></div>
   </section>
 
   <!-- RESEARCHERS SPOTLIGHT + FULL 3,817 DIRECTORY -->
@@ -1124,7 +1133,7 @@ python3 -m unittest discover -s tests -v</pre>
     const I18N = {
       en: {
         brand_sub: "Open Scientometrics Atlas",
-        nav_atlas: "Atlas", nav_timeline: "Timeline", nav_researchers: "Researchers",
+        nav_atlas: "Atlas", nav_timeline: "Timeline", nav_featured: "Featured", nav_researchers: "Researchers",
         nav_partners: "Partners", nav_audit: "Rosetta Audit", nav_about: "About", nav_region: "← Region", nav_intro: "Intro",
         hero_eyebrow: "Open Scientometrics · Live OpenAlex Snapshot",
         hero_title: 'Mapping the scientific footprint of <span id="inst-short">UNAH</span> in the open.',
@@ -1135,6 +1144,7 @@ python3 -m unittest discover -s tests -v</pre>
         opt_top25: "Top 25 partners", opt_top80: "Top 80 partners", opt_top150: "Top 150 partners", opt_top250: "All 250 geo-linked",
         btn_reset: "Reset View", leg_low: "Low", leg_host: "■ Honduras (Host)",
         tl_eyebrow: "02 · Trajectory & Visibility Gap", tl_title: "Annual research output & identifier adoption", tl_panel: "Works Published per Year",
+        feat_eyebrow: "02B · Featured Research", feat_title: "Highest-impact publications & DOIs", feat_lead: "Top cited works indexed in OpenAlex for this institution — direct links to verified DOIs.",
         res_eyebrow: "03 · Researchers Explorer",
         res_lead: "Click any spotlight card or directory row to open their full personal profile, ORCID status, research topics, and latest DOIs.",
         dir_title: "Full Searchable Directory", dir_sub: "Filter by ORCID status, minimum output, name, topic, or identifier",
@@ -1169,7 +1179,7 @@ python3 -m unittest discover -s tests -v</pre>
       },
       es: {
         brand_sub: "Atlas de Cienciometría Abierta",
-        nav_atlas: "Atlas", nav_timeline: "Evolución", nav_researchers: "Investigadores",
+        nav_atlas: "Atlas", nav_timeline: "Evolución", nav_featured: "Artículos", nav_researchers: "Investigadores",
         nav_partners: "Socios", nav_audit: "Auditoría Rosetta", nav_about: "Acerca", nav_region: "← Región", nav_intro: "Intro",
         hero_eyebrow: "Cienciometría Abierta · Instantánea Real de OpenAlex",
         hero_title: 'Mapeando la huella científica de la <span id="inst-short">UNAH</span> en abierto.',
@@ -1180,6 +1190,7 @@ python3 -m unittest discover -s tests -v</pre>
         opt_top25: "Top 25 socios", opt_top80: "Top 80 socios", opt_top150: "Top 150 socios", opt_top250: "Los 250 geolocalizados",
         btn_reset: "Restablecer", leg_low: "Bajo", leg_host: "■ Honduras (Sede)",
         tl_eyebrow: "02 · Trayectoria y Brecha de Visibilidad", tl_title: "Producción científica anual y adopción de identificadores", tl_panel: "Obras Publicadas por Año",
+        feat_eyebrow: "02B · Artículos Destacados", feat_title: "Publicaciones de mayor impacto y DOIs", feat_lead: "Obras más citadas indexadas en OpenAlex para esta institución — enlaces directos a DOIs verificados.",
         res_eyebrow: "03 · Explorador de Investigadores",
         res_lead: "Haz clic en cualquier tarjeta o fila del directorio para abrir su perfil completo, estado ORCID, temas y últimos DOIs.",
         dir_title: "Directorio Completo con Búsqueda", dir_sub: "Filtra por estado ORCID, producción mínima, nombre, tema o identificador",
@@ -1296,6 +1307,21 @@ python3 -m unittest discover -s tests -v</pre>
           <div class="cluster-head"><span>${esc(dc.normalized_name)} (${dc.profile_count} IDs · ${fmt(dc.combined_works)} ${tr("works_w")})</span><span class="badge ${dc.has_orcid_conflict ? "warn" : "amber"}">${dc.has_orcid_conflict ? tr("tag_hom") : tr("tag_dup")}</span></div>
           ${dc.profiles.map((p) => `<div class="cluster-item">${esc(p.display_name)} · ${esc(p.openalex_id)} · ${fmt(p.works_count)} ${tr("works_w")} · ${p.orcid ? esc(p.orcid.replace("https://orcid.org/", "ORCID ")) : (CURRENT_LANG === "es" ? "sin ORCID" : "no ORCID")}</div>`).join("")}
         </div>`).join("");
+
+      // Featured Articles (top cited works with DOI)
+      const featGrid = document.getElementById("featured-grid");
+      if (featGrid) {
+        const fworks = obs.featured_works || [];
+        featGrid.innerHTML = fworks.map((w) => `
+          <div class="r-card" style="cursor:default;">
+            <div class="meta">${w.year ?? "—"} · ${fmt(w.cited_by_count)} ${tr("cites_w")} ${w.is_oa ? `· <span style="color:var(--ok);">OA</span>` : ""}</div>
+            <div class="name" style="font-size:14px;line-height:1.38;margin-bottom:10px;">${esc(w.title)}</div>
+            <div class="topic" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <span>${esc(w.primary_topic || "")}</span>
+              ${w.doi ? `<a href="${esc(w.doi)}" target="_blank" rel="noreferrer" style="color:var(--amber);text-decoration:none;font-family:var(--mono);font-size:10.5px;white-space:nowrap;">DOI ↗</a>` : ""}
+            </div>
+          </div>`).join("") || `<div style="color:var(--muted);font-size:13px;">—</div>`;
+      }
 
       if (state.filtered.length) renderResearchersPage();
     }
@@ -1418,21 +1444,46 @@ python3 -m unittest discover -s tests -v</pre>
       };
       const res = { summary: { total_researchers: researcherList.length, with_orcid: withO, missing_orcid: researcherList.length - withO, orcid_pct: pct(withO, researcherList.length), candidate_duplicate_clusters: 0, profiles_in_duplicate_clusters: 0 }, candidate_duplicates: [], researchers: researcherList };
       const gap = { summary: { works_by_openalex_id: works.length, works_by_strict_ror: works.length, only_in_openalex_id: 0, only_in_strict_ror: 0 } };
-      // Show THIS institution's verified official logo if available (light pedestal for non-UNAH logos so dark ink pops cleanly!)
+      // Unified dark obsidian + brass box for ALL university logos (matching UNAH's box!)
       const badge = document.getElementById("inst-logo-wrap");
       const logoImg = document.getElementById("inst-logo-img");
       if (badge && logoImg && entry?.logo_asset) {
-        logoImg.src = entry.logo_asset;
+        const asset = entry.logo_asset;
+        const isUnah = entry.ror_code === "03xyve152";
+        const isSvg = asset.toLowerCase().endsWith(".svg");
+        const isJpg = asset.toLowerCase().endsWith(".jpg") || asset.toLowerCase().endsWith(".jpeg");
+        logoImg.src = asset;
         logoImg.alt = inst.display_name || rorCode;
+        // Transparent dark-ink SVGs/PNGs render in matching warm ivory on the dark obsidian box!
+        logoImg.style.filter = isUnah
+          ? "drop-shadow(0 0 18px rgba(232,152,62,0.16))"
+          : (isJpg
+              ? "drop-shadow(0 0 12px rgba(232,152,62,0.12))"
+              : "brightness(0) invert(0.92) sepia(0.14) saturate(0.55) hue-rotate(356deg) drop-shadow(0 0 12px rgba(232,152,62,0.16))");
+        logoImg.style.borderRadius = isJpg ? "4px" : "0";
+        logoImg.style.background = isJpg ? "rgba(242,237,226,0.96)" : "transparent";
+        logoImg.style.padding = isJpg ? "6px 8px" : "0";
         badge.title = inst.display_name || rorCode;
-        badge.style.background = entry.ror_code === "03xyve152"
-          ? "linear-gradient(135deg, rgba(232,152,62,0.08), rgba(11,14,19,0.82))"
-          : "rgba(242,237,226,0.94)";
-        badge.style.padding = entry.ror_code === "03xyve152" ? "14px 20px" : "12px 18px";
+        badge.style.background = "linear-gradient(135deg, rgba(232,152,62,0.08), rgba(11,14,19,0.82))";
+        badge.style.padding = "14px 20px";
         badge.style.display = "flex";
       } else if (badge) {
         badge.style.display = "none";
       }
+      // Attach top 6 highest-impact works for Featured section
+      obs.featured_works = works
+        .filter((w) => w.title)
+        .slice()
+        .sort((a, b) => (b.cited_by_count || 0) - (a.cited_by_count || 0))
+        .slice(0, 6)
+        .map((w) => ({
+          title: w.title,
+          year: w.publication_year,
+          cited_by_count: w.cited_by_count || 0,
+          doi: w.doi,
+          is_oa: !!w.open_access?.is_oa,
+          primary_topic: w.primary_topic?.display_name || null,
+        }));
       const shortLabel = entry?.acronym || inst.display_name || rorCode;
       I18N.en.hero_title = `Mapping the scientific footprint of <span id="inst-short">${esc(shortLabel)}</span> in the open.`;
       I18N.es.hero_title = `Mapeando la huella científica de <span id="inst-short">${esc(shortLabel)}</span> en abierto.`;
@@ -1479,6 +1530,14 @@ python3 -m unittest discover -s tests -v</pre>
             fetch("./data/unah_researchers.json").then((r) => r.json()),
             fetch("./data/unah_ror_gap_audit.json").then((r) => r.json()),
           ]);
+          // Populate UNAH featured works directly from local Open Science Corpus JSONL!
+          try {
+            const jtxt = await fetch("../corpus/processed/unah_works.jsonl").then((r) => r.text());
+            obs.featured_works = jtxt.trim().split("\n").map((l) => JSON.parse(l))
+              .filter((w) => w.title)
+              .sort((a, b) => (b.cited_by_count || 0) - (a.cited_by_count || 0))
+              .slice(0, 6);
+          } catch {}
         }
         CACHED_OBS = obs; CACHED_RES = res; CACHED_GAP = gap;
         setLang(CURRENT_LANG);
