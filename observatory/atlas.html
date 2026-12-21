@@ -1549,6 +1549,40 @@ python3 -m unittest discover -s tests -v</pre>
       const withO = researcherList.filter((r) => r.orcid_verified).length;
       const geo = inst.geo || {};
 
+      const sortedPartners = Array.from(pWorks.entries())
+        .map(([pid, shared_works]) => ({ ...(pMeta.get(pid) || { openalex_id: pid, name: pid }), shared_works, shared_citations: pCites.get(pid) || 0 }))
+        .sort((a, b) => b.shared_works - a.shared_works);
+
+      // Hydrate exact geo coordinates for top 100 partner institutions in 2 batched OpenAlex calls
+      const topPartnerIds = sortedPartners.slice(0, 100).map((p) => p.openalex_id).filter((id) => /^I\d+$/.test(id));
+      const geoMap = new Map();
+      for (let i = 0; i < topPartnerIds.length; i += 50) {
+        const batch = topPartnerIds.slice(i, i + 50);
+        try {
+          const gResp = await fetch(`https://api.openalex.org/institutions?filter=id:${batch.join("|")}&select=id,geo&per-page=50`);
+          if (gResp.ok) {
+            const gJson = await gResp.json();
+            for (const gi of (gJson.results || [])) {
+              const sid = (gi.id || "").split("/").pop();
+              const gg = gi.geo || {};
+              if (sid && gg.latitude != null && gg.longitude != null) {
+                geoMap.set(sid, { city: gg.city || null, lat: gg.latitude, lon: gg.longitude });
+              }
+            }
+          }
+        } catch { /* non-fatal: keep partners without coords */ }
+      }
+      let partnersWithCoords = 0;
+      for (const p of sortedPartners) {
+        const g = geoMap.get(p.openalex_id);
+        if (g) {
+          p.city = g.city;
+          p.lat = g.lat;
+          p.lon = g.lon;
+          partnersWithCoords++;
+        }
+      }
+
       const obs = {
         schema_version: "0.1.0-live",
         generated_at: new Date().toISOString().slice(0, 19) + "Z (live sample 200)",
@@ -1557,7 +1591,7 @@ python3 -m unittest discover -s tests -v</pre>
           works_strict_ror: works.length, discrepancy_profile_vs_ror: (inst.works_count || 0) - works.length,
           total_citations: citesSum, with_doi: withDoi, doi_pct: pct(withDoi, n), with_orcid: withOrcid, orcid_pct: pct(withOrcid, n),
           open_access: isOa, oa_pct: pct(isOa, n), international_works: intl, international_pct: pct(intl, n),
-          partner_institutions_count: pWorks.size, partner_institutions_with_coords: 0, partner_countries_count: cWorks.size,
+          partner_institutions_count: pWorks.size, partner_institutions_with_coords: partnersWithCoords, partner_countries_count: cWorks.size,
           target_unique_authors: researcherList.length, target_unique_authors_with_orcid: withO, target_authors_orcid_pct: pct(withO, researcherList.length),
         },
         affiliation_audit: { unique_raw_strings: rawAff.size, unique_normalized_keys: rawAff.size, collapsing_clusters_count: 0, top_noisy_clusters: [] },
@@ -1568,7 +1602,7 @@ python3 -m unittest discover -s tests -v</pre>
         },
         timeline: Array.from(byYr.values()).sort((a, b) => a.year - b.year).map((b) => ({ year: b.year, works: b.works, citations: b.citations, doi_pct: pct(b.doi, b.works), orcid_pct: pct(b.orcid, b.works), oa_pct: pct(b.oa, b.works) })),
         countries: Array.from(cWorks.entries()).map(([country_code, shared_works]) => ({ country_code, shared_works, shared_citations: cCites.get(country_code) || 0 })).sort((a, b) => b.shared_works - a.shared_works),
-        partners: Array.from(pWorks.entries()).map(([pid, shared_works]) => ({ ...(pMeta.get(pid) || { openalex_id: pid, name: pid }), shared_works, shared_citations: pCites.get(pid) || 0 })).sort((a, b) => b.shared_works - a.shared_works),
+        partners: sortedPartners,
       };
       const res = { summary: { total_researchers: researcherList.length, with_orcid: withO, missing_orcid: researcherList.length - withO, orcid_pct: pct(withO, researcherList.length), candidate_duplicate_clusters: 0, profiles_in_duplicate_clusters: 0 }, candidate_duplicates: [], researchers: researcherList };
       const gap = { summary: { works_by_openalex_id: works.length, works_by_strict_ror: works.length, only_in_openalex_id: 0, only_in_strict_ror: 0 } };
