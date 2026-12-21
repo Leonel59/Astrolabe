@@ -6,10 +6,11 @@
 <em>Illuminating invisible research across Latin America and beyond with open identifiers and sovereign local AI.</em></p>
 
 <p>
+  <a href="https://doi.org/10.5281/zenodo.25474533"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.25474533.svg" alt="DOI: 10.5281/zenodo.25474533" /></a>
+  <a href="https://leonel59.github.io/Astrolabe/"><img src="https://img.shields.io/badge/Live_Demo-GitHub_Pages-E8983E?style=flat-square&labelColor=090A0D" alt="Live Demo" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-C8A25A?style=flat-square&labelColor=090A0D" alt="MIT License" /></a>
-  <img src="https://img.shields.io/badge/Status-First_Light_v0.1-C8A25A?style=flat-square&labelColor=090A0D" alt="Status: First Light v0.1" />
+  <img src="https://img.shields.io/badge/Region-Central_America_(7_countries)-EDE8DC?style=flat-square&labelColor=090A0D" alt="Central America" />
   <img src="https://img.shields.io/badge/Standards-OpenAlex_%7C_ROR_%7C_ORCID_%7C_DOI-EDE8DC?style=flat-square&labelColor=090A0D" alt="Open Standards" />
-  <img src="https://img.shields.io/badge/AI-Sovereign_Local-EDE8DC?style=flat-square&labelColor=090A0D" alt="Sovereign Local AI" />
 </p>
 
 </div>
