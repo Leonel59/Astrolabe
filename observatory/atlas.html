@@ -725,6 +725,34 @@
         <div id="dup-clusters"></div>
       </div>
     </div>
+
+    <div class="panel" style="margin-top:20px;" id="regional-gap-panel">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title" data-i18n="reg_gap_title">Central America OpenAlex Gap Audit (7 Countries · 12 Flagship Universities)</div>
+          <div class="panel-sub" id="reg-gap-sub" data-i18n="reg_gap_sub">Cached profile works_count vs live queryable /works (strict ROR) — ranking distortion &amp; dissertation share</div>
+        </div>
+        <span class="badge warn" id="reg-gap-badge">—</span>
+      </div>
+      <div id="reg-gap-callout" style="margin-bottom:14px;padding:12px 14px;border-left:3px solid var(--amber);background:rgba(232,152,62,0.06);border-radius:0 6px 6px 0;font-size:13px;line-height:1.5;color:var(--text);"></div>
+      <div style="overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;font-size:12.5px;">
+          <thead>
+            <tr style="border-bottom:1px solid var(--border);text-align:left;color:var(--muted);font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;">
+              <th style="padding:8px 8px 8px 0;" data-i18n="th_cc">CC</th>
+              <th style="padding:8px;" data-i18n="th_inst">Institution</th>
+              <th style="padding:8px;text-align:right;" data-i18n="rg_th_profile">Profile</th>
+              <th style="padding:8px;text-align:right;" data-i18n="rg_th_live">Live /works</th>
+              <th style="padding:8px;min-width:130px;" data-i18n="rg_th_gap">Ghost Gap %</th>
+              <th style="padding:8px;text-align:right;" data-i18n="rg_th_articles">Articles</th>
+              <th style="padding:8px;text-align:right;" data-i18n="rg_th_diss">Dissertations</th>
+              <th style="padding:8px 0 8px 8px;text-align:right;">DOI %</th>
+            </tr>
+          </thead>
+          <tbody id="reg-gap-tbody"></tbody>
+        </table>
+      </div>
+    </div>
   </section>
 
   <!-- ABOUT -->
@@ -1195,6 +1223,10 @@ python3 -m unittest discover -s tests -v</pre>
         aud_eyebrow: "05 · Rosetta Resolve Audit", aud_title: "Metadata integrity, affiliation noise & duplicate detection",
         aud_aff_title: "Noisy Affiliation Clusters", aud_dup_title: "Candidate Duplicate Researchers",
         aud_dup_sub: "Identical normalized names across multiple IDs (homonyms flagged)",
+        reg_gap_title: "Central America OpenAlex Gap Audit (7 Countries · 12 Flagship Universities)",
+        reg_gap_sub: "Cached profile works_count vs live queryable /works (strict ROR) — ranking distortion & dissertation share",
+        rg_th_profile: "Profile", rg_th_live: "Live /works", rg_th_gap: "Ghost Gap %",
+        rg_th_articles: "Articles", rg_th_diss: "Dissertations",
         about_eyebrow: "06 · Governance & Reproducibility", about_title: "Independent open scholarly infrastructure",
         about_h1: "Built on Open Standards",
         about_p1: "<strong>Astrolabe</strong> is independent open scholarly infrastructure that maps and audits how a university’s scientific output appears across global open graphs (<code>OpenAlex</code>, <code>ROR</code>, <code>ORCID</code>, and <code>DOI</code>) — fully reproducible, transparent, and zero vendor lock-in.",
@@ -1241,6 +1273,10 @@ python3 -m unittest discover -s tests -v</pre>
         aud_eyebrow: "05 · Auditoría Rosetta Resolve", aud_title: "Integridad de metadatos, ruido en afiliaciones y duplicados",
         aud_aff_title: "Clústeres de Afiliaciones Ruidosas", aud_dup_title: "Investigadores Candidatos a Duplicado",
         aud_dup_sub: "Nombres normalizados idénticos en múltiples IDs (homónimos marcados)",
+        reg_gap_title: "Auditoría de Brechas OpenAlex en Centroamérica (7 Países · 12 Universidades)",
+        reg_gap_sub: "Contador cacheado works_count vs /works en vivo (ROR estricto) — distorsión de rankings y tesis",
+        rg_th_profile: "Perfil", rg_th_live: "/works vivo", rg_th_gap: "Brecha %",
+        rg_th_articles: "Artículos", rg_th_diss: "Tesis",
         about_eyebrow: "06 · Gobernanza y Reproducibilidad", about_title: "Infraestructura científica abierta e independiente",
         about_h1: "Construido sobre Estándares Abiertos",
         about_p1: "<strong>Astrolabe</strong> es infraestructura científica abierta e independiente que mapea y audita cómo se refleja la producción académica en los grafos globales abiertos (<code>OpenAlex</code>, <code>ROR</code>, <code>ORCID</code> y <code>DOI</code>) — totalmente reproducible, transparente y sin ataduras a proveedores.",
@@ -1344,6 +1380,7 @@ python3 -m unittest discover -s tests -v</pre>
         </div>`).join("");
 
       // Featured Articles (top cited works with DOI)
+      renderRegionalGapAudit();
       const featGrid = document.getElementById("featured-grid");
       if (featGrid) {
         const fworks = obs.featured_works || [];
@@ -1360,6 +1397,62 @@ python3 -m unittest discover -s tests -v</pre>
 
       if (state.filtered.length) renderResearchersPage();
     }
+
+    let REGIONAL_GAP_DATA = null;
+    function renderRegionalGapAudit() {
+      const tbody = document.getElementById("reg-gap-tbody");
+      const badge = document.getElementById("reg-gap-badge");
+      const callout = document.getElementById("reg-gap-callout");
+      if (!tbody || !REGIONAL_GAP_DATA) return;
+      const sum = REGIONAL_GAP_DATA.summary || {};
+      const rows = REGIONAL_GAP_DATA.institutions || [];
+      if (badge) {
+        badge.textContent = CURRENT_LANG === "es"
+          ? `${fmt(sum.sum_profile_gap || 0)} fantasmas (+${sum.aggregate_gap_pct ?? 0}%)`
+          : `${fmt(sum.sum_profile_gap || 0)} phantom (+${sum.aggregate_gap_pct ?? 0}%)`;
+      }
+      if (callout) {
+        const unah = rows.find((r) => r.ror_code === "03xyve152");
+        const ues = rows.find((r) => r.ror_code === "03sbpft28");
+        const unan = rows.find((r) => r.ror_code === "04084tn63");
+        const tec = rows.find((r) => r.ror_code === "04zhrfn38");
+        if (CURRENT_LANG === "es") {
+          callout.innerHTML = `<strong>Inversión de ranking detectada:</strong> en <code>works_count</code> bruto, la <strong>UES</strong> (${ues ? fmt(ues.profile_works_count) : "—"}) parece casi 4× más grande que la <strong>UNAH</strong> (${unah ? fmt(unah.profile_works_count) : "—"}). Al filtrar por <code>type:article</code> consultables en vivo, la <strong>UNAH (${unah ? fmt(unah.articles_count) : "—"})</strong> supera a <strong>TEC CR (${tec ? fmt(tec.articles_count) : "—"})</strong>, <strong>UES (${ues ? fmt(ues.articles_count) : "—"})</strong> y <strong>UNAN-Managua (${unan ? fmt(unan.articles_count) : "—"})</strong>. Snapshot: <code>${esc((REGIONAL_GAP_DATA.generated_at || "").slice(0, 10))}</code>.`;
+        } else {
+          callout.innerHTML = `<strong>Ranking inversion detected:</strong> by raw OpenAlex <code>works_count</code>, <strong>UES</strong> (${ues ? fmt(ues.profile_works_count) : "—"}) looks nearly 4× larger than <strong>UNAH</strong> (${unah ? fmt(unah.profile_works_count) : "—"}). When restricted to live queryable <code>type:article</code> works, <strong>UNAH (${unah ? fmt(unah.articles_count) : "—"})</strong> surpasses <strong>TEC CR (${tec ? fmt(tec.articles_count) : "—"})</strong>, <strong>UES (${ues ? fmt(ues.articles_count) : "—"})</strong>, and <strong>UNAN-Managua (${unan ? fmt(unan.articles_count) : "—"})</strong>. Snapshot: <code>${esc((REGIONAL_GAP_DATA.generated_at || "").slice(0, 10))}</code>.`;
+        }
+      }
+      tbody.innerHTML = rows.map((r) => {
+        const isHigh = r.profile_gap_pct >= 20;
+        const barColor = isHigh ? "var(--warn, #e05d44)" : (r.profile_gap_pct >= 10 ? "var(--amber)" : "var(--ok, #4ade80)");
+        const barW = Math.min(100, Math.max(2, r.profile_gap_pct));
+        const isTarget = r.ror_code === "03xyve152";
+        return `<tr style="border-bottom:1px solid rgba(255,255,255,0.06);${isTarget ? "background:rgba(232,152,62,0.06);" : ""}">
+          <td style="padding:8px 8px 8px 0;font-family:var(--mono);color:var(--muted);">${esc(r.country_code)}</td>
+          <td style="padding:8px;">
+            <span style="font-weight:${isTarget ? "600" : "400"};">${esc(r.name)}</span>
+            <a href="${esc(r.ror)}" target="_blank" rel="noreferrer" style="color:var(--muted);font-family:var(--mono);font-size:10px;text-decoration:none;margin-left:6px;">${esc(r.ror_code)} ↗</a>
+          </td>
+          <td style="padding:8px;text-align:right;font-family:var(--mono);">${fmt(r.profile_works_count)}</td>
+          <td style="padding:8px;text-align:right;font-family:var(--mono);">${fmt(r.works_strict_ror)}</td>
+          <td style="padding:8px;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div style="flex:1;height:6px;background:rgba(255,255,255,0.08);border-radius:99px;overflow:hidden;">
+                <div style="width:${barW}%;height:100%;background:${barColor};"></div>
+              </div>
+              <span style="font-family:var(--mono);font-size:11px;min-width:52px;text-align:right;color:${barColor};">+${r.profile_gap_pct.toFixed(1)}%</span>
+            </div>
+          </td>
+          <td style="padding:8px;text-align:right;font-family:var(--mono);">${fmt(r.articles_count)}</td>
+          <td style="padding:8px;text-align:right;font-family:var(--mono);color:${r.dissertations_pct >= 30 ? "var(--amber)" : "var(--muted)"};">${fmt(r.dissertations_count)}</td>
+          <td style="padding:8px 0 8px 8px;text-align:right;font-family:var(--mono);color:${r.doi_pct < 50 ? "var(--warn, #e05d44)" : "var(--text)"};">${r.doi_pct.toFixed(1)}%</td>
+        </tr>`;
+      }).join("");
+    }
+    fetch("./data/central_america_gap_audit.json")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { REGIONAL_GAP_DATA = d; renderRegionalGapAudit(); })
+      .catch(() => {});
 
     function setLang(lang) {
       CURRENT_LANG = lang === "es" ? "es" : "en";

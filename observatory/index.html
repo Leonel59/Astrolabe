@@ -8,11 +8,11 @@
   <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
   <style>
     :root {
-      --bg: #040507;
+      --bg: #070709;
       --ivory: #f2ede2;
       --amber: #e8983e;
       --brass: #c8a25a;
-      --muted: #9a9488;
+      --muted: #a69f92;
       --font-display: "Cantarell", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
       --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
@@ -25,85 +25,136 @@
       font-family: var(--font-display);
     }
     canvas#space { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+
+    /* Warm Oppenheimer-style central halo + deep cinema vignette */
     .vignette {
       position: fixed; inset: 0; pointer-events: none;
       background:
-        radial-gradient(circle at 50% 43%, rgba(232, 152, 62, 0.20) 0%, rgba(168, 114, 48, 0.06) 20%, transparent 46%),
-        radial-gradient(circle at 50% 50%, transparent 45%, rgba(0, 0, 0, 0.85) 100%);
+        radial-gradient(ellipse 46% 42% at 50% 44%, rgba(232, 152, 62, 0.24) 0%, rgba(154, 102, 42, 0.11) 34%, rgba(7, 7, 9, 0) 70%),
+        radial-gradient(circle at 50% 50%, transparent 38%, rgba(2, 2, 4, 0.86) 100%);
+      animation: haloBreath 7s ease-in-out infinite;
     }
+    @keyframes haloBreath {
+      0%, 100% { opacity: 0.9; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.045); }
+    }
+
     .stage {
       position: fixed; inset: 0; z-index: 10;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       text-align: center; padding: 24px;
-      transition: transform 0.88s cubic-bezier(0.76, 0, 0.24, 1), opacity 0.8s ease;
+      transition: transform 0.88s cubic-bezier(0.76, 0, 0.24, 1), opacity 0.78s ease;
     }
-    .stage.warping { transform: scale(2.1); opacity: 0; }
+    .stage.warping { transform: scale(2.05); opacity: 0; }
+
+    .emblem-wrap {
+      position: relative;
+      display: grid;
+      place-items: center;
+      margin-bottom: 14px;
+    }
+    .pulse-ring {
+      position: absolute;
+      width: clamp(160px, 21vw, 224px);
+      height: clamp(160px, 21vw, 224px);
+      border-radius: 50%;
+      border: 1px solid rgba(232, 152, 62, 0.34);
+      pointer-events: none;
+      opacity: 0;
+      animation: pulseWave 4.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+    }
+    .pulse-ring.delay { animation-delay: 2.3s; }
+    @keyframes pulseWave {
+      0% { transform: scale(0.62); opacity: 0; }
+      18% { opacity: 0.55; }
+      100% { transform: scale(1.62); opacity: 0; }
+    }
+
     .emblem {
-      width: clamp(168px, 22vw, 228px);
-      height: clamp(168px, 22vw, 228px);
-      margin-bottom: 16px;
-      filter: drop-shadow(0 0 38px rgba(232, 152, 62, 0.36));
+      position: relative;
+      width: clamp(176px, 23vw, 244px);
+      height: clamp(176px, 23vw, 244px);
+      overflow: visible;
+      filter: drop-shadow(0 0 36px rgba(232, 152, 62, 0.34));
     }
+    .core-dot {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: corePulse 3.6s ease-in-out infinite;
+    }
+    @keyframes corePulse {
+      0%, 100% { transform: scale(1); opacity: 0.96; }
+      50% { transform: scale(1.12); opacity: 1; }
+    }
+
     .wordmark {
       font-family: var(--font-display);
       font-weight: 800;
-      font-size: clamp(34px, 5.2vw, 56px);
-      letter-spacing: 0.35em;
-      padding-left: 0.35em;
-      line-height: 1.05;
-    }
-    .wordmark .labe { color: var(--amber); }
-    .rule {
-      width: 110px; height: 1px;
-      background: linear-gradient(90deg, transparent, var(--amber), transparent);
-      margin: 16px auto 12px;
-    }
-    .subtitle {
-      font-family: var(--mono);
-      font-size: 11px;
+      font-size: clamp(34px, 5.4vw, 60px);
       letter-spacing: 0.36em;
       padding-left: 0.36em;
+      line-height: 1.05;
+      text-shadow: 0 2px 24px rgba(0, 0, 0, 0.65);
+    }
+    .wordmark .labe { color: var(--amber); }
+
+    .subtitle {
+      margin-top: 12px;
+      font-family: var(--mono);
+      font-size: clamp(10.5px, 1.25vw, 13px);
+      letter-spacing: 0.42em;
+      padding-left: 0.42em;
       text-transform: uppercase;
       color: var(--muted);
     }
+
     .open-btn {
-      margin-top: 42px;
+      margin-top: 38px;
       position: relative;
-      background: rgba(4, 5, 7, 0.5);
+      background: rgba(7, 7, 9, 0.48);
       border: none;
       color: var(--ivory);
-      padding: 14px 44px;
+      padding: 13px 42px;
       font-family: var(--mono);
-      font-size: 12px;
+      font-size: 11.5px;
       letter-spacing: 0.32em;
       text-transform: uppercase;
       cursor: pointer;
-      backdrop-filter: blur(5px);
-      transition: color 0.25s;
+      backdrop-filter: blur(6px);
+      transition: color 0.25s, background 0.25s;
     }
     .open-btn::before, .open-btn::after {
       content: "";
-      position: absolute; width: 16px; height: 100%; top: 0;
+      position: absolute; width: 15px; height: 100%; top: 0;
       border-top: 1px solid var(--amber);
       border-bottom: 1px solid var(--amber);
       transition: width 0.28s ease;
     }
     .open-btn::before { left: 0; border-left: 1px solid var(--amber); }
     .open-btn::after { right: 0; border-right: 1px solid var(--amber); }
-    .open-btn:hover { color: var(--amber); }
+    .open-btn:hover { color: var(--amber); background: rgba(232, 152, 62, 0.06); }
     .open-btn:hover::before, .open-btn:hover::after { width: 50%; }
+
     .coords {
-      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
-      z-index: 10; font-family: var(--mono); font-size: 10.5px;
-      letter-spacing: 0.24em; color: rgba(154, 148, 136, 0.72); white-space: nowrap;
+      position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
+      z-index: 10; font-family: var(--mono); font-size: 10px;
+      letter-spacing: 0.24em; color: rgba(166, 159, 146, 0.62); white-space: nowrap;
       text-align: center; max-width: 92vw;
     }
+
     @media (max-width: 600px) {
-      .emblem { width: 150px; height: 150px; }
-      .wordmark { font-size: 30px; letter-spacing: 0.22em; padding-left: 0.22em; }
-      .subtitle { font-size: 10px; letter-spacing: 0.26em; padding-left: 0.26em; }
-      .open-btn { margin-top: 32px; padding: 13px 28px; font-size: 11px; letter-spacing: 0.22em; }
+      .emblem { width: 156px; height: 156px; }
+      .pulse-ring { width: 150px; height: 150px; }
+      .wordmark { font-size: 30px; letter-spacing: 0.24em; padding-left: 0.24em; }
+      .subtitle { font-size: 9.5px; letter-spacing: 0.26em; padding-left: 0.26em; }
+      .open-btn { margin-top: 30px; padding: 12px 26px; font-size: 10.5px; letter-spacing: 0.22em; }
       .coords { font-size: 9px; letter-spacing: 0.14em; white-space: normal; bottom: 16px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .vignette, .pulse-ring, .arc-outer, .arc-inner, .orbit-ring, .core-dot {
+        animation: none !important;
+      }
     }
   </style>
 </head>
@@ -112,32 +163,59 @@
   <div class="vignette"></div>
 
   <main class="stage" id="stage">
-    <!-- Official Astrolabe Emblem (8 ticks + dual broken brass arcs + -24° orbit + needle + amber core) -->
-    <svg class="emblem" viewBox="0 0 320 320" aria-label="Astrolabe Emblem">
-      <circle cx="160" cy="160" r="102" fill="none" stroke="#f2ede2" stroke-width="2.1" opacity="0.96"/>
-      <g stroke="#f2ede2" stroke-width="1.55" opacity="0.86">
-        <line x1="160" y1="58" x2="160" y2="70"/>
-        <line x1="160" y1="250" x2="160" y2="262"/>
-        <line x1="58" y1="160" x2="70" y2="160"/>
-        <line x1="250" y1="160" x2="262" y2="160"/>
-        <line x1="232" y1="88" x2="224" y2="96"/>
-        <line x1="88" y1="232" x2="96" y2="224"/>
-        <line x1="88" y1="88" x2="96" y2="96"/>
-        <line x1="232" y1="232" x2="224" y2="224"/>
-      </g>
-      <path d="M 96 135 A 70 70 0 0 1 162 90" fill="none" stroke="#c8a25a" stroke-width="2.2" opacity="0.92"/>
-      <path d="M 224 185 A 70 70 0 0 1 158 230" fill="none" stroke="#c8a25a" stroke-width="2.2" opacity="0.92"/>
-      <path d="M 116 148 A 48 48 0 0 1 182 118" fill="none" stroke="#c8a25a" stroke-width="1.8" opacity="0.8"/>
-      <path d="M 204 172 A 48 48 0 0 1 138 202" fill="none" stroke="#c8a25a" stroke-width="1.8" opacity="0.8"/>
-      <ellipse cx="160" cy="160" rx="136" ry="33" transform="rotate(-24 160 160)" fill="none" stroke="#f2ede2" stroke-width="2" opacity="0.94"/>
-      <polygon points="160,30 164.2,141 155.8,141" fill="#f2ede2" opacity="0.98"/>
-      <polygon points="160,290 164.2,179 155.8,179" fill="#f2ede2" opacity="0.98"/>
-      <circle cx="160" cy="160" r="10.2" fill="#e8983e"/>
-    </svg>
+    <div class="emblem-wrap">
+      <div class="pulse-ring" aria-hidden="true"></div>
+      <div class="pulse-ring delay" aria-hidden="true"></div>
+      <!-- Official Astrolabe Emblem (8 ticks + counter-rotating brass arcs + -24° orbit + needle + amber core) -->
+      <svg class="emblem" viewBox="0 0 320 320" aria-label="Astrolabe Emblem">
+        <defs>
+          <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#f6ba63" stop-opacity="0.72"/>
+            <stop offset="55%" stop-color="#e8983e" stop-opacity="0.18"/>
+            <stop offset="100%" stop-color="#e8983e" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <circle cx="160" cy="160" r="34" fill="url(#coreGlow)"/>
+        <circle cx="160" cy="160" r="102" fill="none" stroke="#f2ede2" stroke-width="2.1" opacity="0.95"/>
+        <g stroke="#f2ede2" stroke-width="1.55" opacity="0.86">
+          <line x1="160" y1="58" x2="160" y2="70"/>
+          <line x1="160" y1="250" x2="160" y2="262"/>
+          <line x1="58" y1="160" x2="70" y2="160"/>
+          <line x1="250" y1="160" x2="262" y2="160"/>
+          <line x1="232" y1="88" x2="224" y2="96"/>
+          <line x1="88" y1="232" x2="96" y2="224"/>
+          <line x1="88" y1="88" x2="96" y2="96"/>
+          <line x1="232" y1="232" x2="224" y2="224"/>
+        </g>
+        <g>
+          <path d="M 96 135 A 70 70 0 0 1 162 90" fill="none" stroke="#d4aa5a" stroke-width="2.3" opacity="0.94"/>
+          <path d="M 224 185 A 70 70 0 0 1 158 230" fill="none" stroke="#d4aa5a" stroke-width="2.3" opacity="0.94"/>
+          <animateTransform attributeName="transform" type="rotate" from="0 160 160" to="360 160 160" dur="48s" repeatCount="indefinite"/>
+        </g>
+        <g>
+          <path d="M 116 148 A 48 48 0 0 1 182 118" fill="none" stroke="#c8a25a" stroke-width="1.8" opacity="0.84"/>
+          <path d="M 204 172 A 48 48 0 0 1 138 202" fill="none" stroke="#c8a25a" stroke-width="1.8" opacity="0.84"/>
+          <animateTransform attributeName="transform" type="rotate" from="360 160 160" to="0 160 160" dur="34s" repeatCount="indefinite"/>
+        </g>
+        <!-- Exact centered -24° tilted orbital ellipse (dotted back arc + solid front arc + travelling spark) -->
+        <g transform="rotate(-24 160 160)">
+          <path d="M 22 160 A 138 33 0 0 1 298 160" fill="none" stroke="#f2ede2" stroke-width="1.4" stroke-dasharray="2.4 2.4" opacity="0.52"/>
+          <path d="M 298 160 A 138 33 0 0 1 22 160" fill="none" stroke="#f2ede2" stroke-width="2.1" opacity="0.96"/>
+          <path id="orbitLoop" d="M 22 160 A 138 33 0 1 0 298 160 A 138 33 0 1 0 22 160" fill="none" stroke="none"/>
+          <circle r="2.6" fill="#f5c678" opacity="0.96">
+            <animateMotion dur="9s" repeatCount="indefinite">
+              <mpath href="#orbitLoop"/>
+            </animateMotion>
+          </circle>
+        </g>
+        <polygon points="160,30 164.2,141 155.8,141" fill="#f2ede2" opacity="0.98"/>
+        <polygon points="160,290 164.2,179 155.8,179" fill="#f2ede2" opacity="0.98"/>
+        <circle class="core-dot" cx="160" cy="160" r="10.4" fill="#e8983e"/>
+      </svg>
+    </div>
 
     <div class="wordmark">ASTRO<span class="labe">LABE</span></div>
-    <div class="rule"></div>
-    <div class="subtitle">Open Scientometrics Observatory</div>
+    <div class="subtitle">Open Scientometrics</div>
     <button class="open-btn" id="open-btn" type="button">Open Observatory</button>
   </main>
 
@@ -146,58 +224,190 @@
   <script>
     const canvas = document.getElementById("space");
     const ctx = canvas.getContext("2d");
-    let W, H, cx, cy, warping = false, accel = 1;
-    const TILT = -24 * Math.PI / 180;
+    const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let W, H, cx, cy, warping = false, warpAccel = 1;
+    let mx = 0, my = 0, tmx = 0, tmy = 0;
 
     function resize() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       W = window.innerWidth; H = window.innerHeight;
       canvas.width = W * dpr; canvas.height = H * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      cx = W / 2; cy = H * 0.43;
+      cx = W / 2; cy = H * 0.44;
     }
     window.addEventListener("resize", resize);
+    window.addEventListener("pointermove", (e) => {
+      tmx = (e.clientX / Math.max(1, W) - 0.5) * 18;
+      tmy = (e.clientY / Math.max(1, H) - 0.5) * 14;
+    }, { passive: true });
     resize();
 
-    const disk = Array.from({ length: 380 }, () => spawnDisk(true));
-    function spawnDisk(init = false) {
-      const maxR = Math.max(W, H) * 0.52;
+    // 3-layer Oppenheimer ember / stardust / bokeh field
+    const dust = Array.from({ length: 95 }, () => spawnDust());
+    const sparks = Array.from({ length: 78 }, () => spawnSpark());
+    const bokeh = Array.from({ length: 16 }, () => spawnBokeh());
+
+    function spawnDust() {
       return {
-        angle: Math.random() * Math.PI * 2,
-        r: init ? 42 + Math.random() * maxR : maxR * (0.72 + Math.random() * 0.34),
-        sq: 0.16 + Math.random() * 0.16,
-        inward: 0.22 + Math.random() * 0.52,
-        omega: 0.004 + Math.random() * 0.009,
-        size: 0.8 + Math.random() * 1.7,
-        amber: Math.random() < 0.72,
+        x: Math.random() * W,
+        y: Math.random() * H,
+        vx: (Math.random() - 0.5) * 0.14,
+        vy: -0.05 - Math.random() * 0.16,
+        r: 0.5 + Math.random() * 1.15,
+        alpha: 0.22 + Math.random() * 0.52,
+        phase: Math.random() * Math.PI * 2,
+        freq: 0.012 + Math.random() * 0.024,
+        warm: Math.random() < 0.42,
+        depth: 0.25 + Math.random() * 0.45,
       };
     }
 
-    function loop() {
-      ctx.fillStyle = "rgba(4, 5, 7, 0.26)";
-      ctx.fillRect(0, 0, W, H);
-      if (warping) accel = Math.min(18, accel * 1.09);
-
-      const cosT = Math.cos(TILT), sinT = Math.sin(TILT);
-      for (let i = 0; i < disk.length; i++) {
-        const p = disk[i];
-        const px = cx + Math.cos(p.angle) * p.r * cosT - Math.sin(p.angle) * p.r * p.sq * sinT;
-        const py = cy + Math.cos(p.angle) * p.r * sinT + Math.sin(p.angle) * p.r * p.sq * cosT;
-        p.angle += p.omega * (1 + 150 / (p.r + 42)) * (warping ? 2.1 : 1);
-        p.r -= p.inward * (1 + 135 / (p.r + 38)) * accel;
-        if (p.r < 18) { disk[i] = spawnDisk(false); continue; }
-        const nx = cx + Math.cos(p.angle) * p.r * cosT - Math.sin(p.angle) * p.r * p.sq * sinT;
-        const ny = cy + Math.cos(p.angle) * p.r * sinT + Math.sin(p.angle) * p.r * p.sq * cosT;
-        const heat = Math.min(1, 155 / (p.r + 28));
-        ctx.strokeStyle = p.amber
-          ? `rgba(232,${Math.round(145 + 75 * heat)},${Math.round(58 + 70 * heat)},${(0.32 + 0.56 * heat).toFixed(3)})`
-          : `rgba(242,237,226,${(0.24 + 0.5 * heat).toFixed(3)})`;
-        ctx.lineWidth = p.size;
-        ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(nx, ny); ctx.stroke();
-      }
-      requestAnimationFrame(loop);
+    function spawnSpark(fromCenter = false) {
+      const angle = Math.random() * Math.PI * 2;
+      const dist = fromCenter ? 10 + Math.random() * 48 : 35 + Math.random() * Math.max(W, H) * 0.55;
+      return {
+        x: cx + Math.cos(angle) * dist,
+        y: cy + Math.sin(angle) * dist * 0.72,
+        vx: (Math.random() - 0.5) * 0.28 + Math.cos(angle) * 0.12,
+        vy: -0.14 - Math.random() * 0.34,
+        r: 1.0 + Math.random() * 2.0,
+        alpha: 0.38 + Math.random() * 0.58,
+        phase: Math.random() * Math.PI * 2,
+        freq: 0.025 + Math.random() * 0.045,
+        wobble: 0.18 + Math.random() * 0.38,
+        hue: Math.random() < 0.76 ? "amber" : "ivory",
+        depth: 0.6 + Math.random() * 0.9,
+      };
     }
-    requestAnimationFrame(loop);
+
+    function spawnBokeh() {
+      return {
+        x: Math.random() * W,
+        y: Math.random() * H,
+        vx: (Math.random() - 0.5) * 0.09,
+        vy: -0.04 - Math.random() * 0.11,
+        r: 12 + Math.random() * 26,
+        alpha: 0.035 + Math.random() * 0.055,
+        phase: Math.random() * Math.PI * 2,
+        freq: 0.008 + Math.random() * 0.012,
+        depth: 0.8 + Math.random() * 0.7,
+      };
+    }
+
+    let t = 0;
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = "#070709";
+      ctx.fillRect(0, 0, W, H);
+
+      mx += (tmx - mx) * 0.04;
+      my += (tmy - my) * 0.04;
+      if (warping) warpAccel = Math.min(20, warpAccel * 1.1);
+      t += 1;
+
+      // Soft warm bokeh orbs (depth of field)
+      for (const b of bokeh) {
+        if (!reducedMotion) {
+          b.x += b.vx;
+          b.y += b.vy;
+          if (b.y < -b.r * 2) { b.y = H + b.r * 2; b.x = Math.random() * W; }
+          if (b.x < -b.r * 2) b.x = W + b.r * 2;
+          if (b.x > W + b.r * 2) b.x = -b.r * 2;
+        }
+        const a = b.alpha * (0.72 + 0.28 * Math.sin(t * b.freq + b.phase));
+        const px = b.x + mx * b.depth;
+        const py = b.y + my * b.depth;
+        const g = ctx.createRadialGradient(px, py, 0, px, py, b.r);
+        g.addColorStop(0, `rgba(232, 168, 86, ${(a * 1.1).toFixed(3)})`);
+        g.addColorStop(0.55, `rgba(182, 128, 62, ${(a * 0.45).toFixed(3)})`);
+        g.addColorStop(1, "rgba(7, 7, 9, 0)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(px, py, b.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Far twinkling stardust
+      for (const d of dust) {
+        if (!reducedMotion) {
+          if (warping) {
+            const dx = d.x - cx, dy = d.y - cy;
+            const dist = Math.hypot(dx, dy) || 1;
+            d.x += (dx / dist) * warpAccel * 1.4;
+            d.y += (dy / dist) * warpAccel * 1.4;
+          } else {
+            d.x += d.vx;
+            d.y += d.vy;
+          }
+          if (d.y < -6) { d.y = H + 6; d.x = Math.random() * W; }
+          if (d.x < -6) d.x = W + 6;
+          if (d.x > W + 6) d.x = -6;
+        }
+        const tw = 0.55 + 0.45 * Math.sin(t * d.freq + d.phase);
+        const a = Math.min(1, d.alpha * tw);
+        ctx.fillStyle = d.warm
+          ? `rgba(232, 178, 102, ${a.toFixed(3)})`
+          : `rgba(242, 237, 226, ${a.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(d.x + mx * d.depth, d.y + my * d.depth, d.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Foreground Oppenheimer sparks / glowing embers
+      for (let i = 0; i < sparks.length; i++) {
+        const s = sparks[i];
+        const prevX = s.x + mx * s.depth;
+        const prevY = s.y + my * s.depth;
+        if (!reducedMotion) {
+          if (warping) {
+            const dx = s.x - cx, dy = s.y - cy;
+            const dist = Math.hypot(dx, dy) || 1;
+            s.x += (dx / dist) * warpAccel * 2.2;
+            s.y += (dy / dist) * warpAccel * 2.2;
+          } else {
+            s.x += s.vx + Math.sin(t * 0.018 + s.phase) * s.wobble * 0.28;
+            s.y += s.vy;
+          }
+          if (s.y < -14 || s.x < -14 || s.x > W + 14 || s.y > H + 14) {
+            sparks[i] = spawnSpark(warping);
+            continue;
+          }
+        }
+        const tw = 0.5 + 0.5 * Math.sin(t * s.freq + s.phase);
+        const a = Math.min(1, s.alpha * (0.62 + 0.38 * tw));
+        const px = s.x + mx * s.depth;
+        const py = s.y + my * s.depth;
+
+        // Subtle ember halo
+        const glowR = s.r * (warping ? 4.2 : 3.2);
+        const sg = ctx.createRadialGradient(px, py, 0, px, py, glowR);
+        if (s.hue === "amber") {
+          sg.addColorStop(0, `rgba(255, 224, 166, ${a.toFixed(3)})`);
+          sg.addColorStop(0.35, `rgba(232, 152, 62, ${(a * 0.58).toFixed(3)})`);
+          sg.addColorStop(1, "rgba(232, 152, 62, 0)");
+        } else {
+          sg.addColorStop(0, `rgba(255, 250, 240, ${a.toFixed(3)})`);
+          sg.addColorStop(0.45, `rgba(242, 237, 226, ${(a * 0.32).toFixed(3)})`);
+          sg.addColorStop(1, "rgba(242, 237, 226, 0)");
+        }
+        ctx.fillStyle = sg;
+        ctx.beginPath();
+        ctx.arc(px, py, glowR, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (warping) {
+          ctx.strokeStyle = `rgba(245, 198, 120, ${(a * 0.85).toFixed(3)})`;
+          ctx.lineWidth = Math.max(0.8, s.r * 0.75);
+          ctx.beginPath();
+          ctx.moveTo(prevX, prevY);
+          ctx.lineTo(px, py);
+          ctx.stroke();
+        }
+      }
+
+      if (!reducedMotion) requestAnimationFrame(draw);
+    }
+    draw();
 
     const stageEl = document.getElementById("stage");
     const openBtn = document.getElementById("open-btn");
@@ -209,7 +419,7 @@
         navTimer = null;
       }
       warping = false;
-      accel = 1;
+      warpAccel = 1;
       openBtn.disabled = false;
 
       if (instant) {
@@ -217,8 +427,6 @@
         stageEl.classList.remove("warping");
         void stageEl.offsetWidth;
         stageEl.style.transition = "";
-        ctx.fillStyle = "#040507";
-        ctx.fillRect(0, 0, W, H);
       } else {
         stageEl.classList.remove("warping");
       }
