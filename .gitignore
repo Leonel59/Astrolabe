@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Node / Web (observatory)
+node_modules/
+.next/
+dist/
+build/
+
+# Raw data dumps & large local artifacts
+corpus/raw/*
+!corpus/raw/.gitkeep
+*.parquet
+*.duckdb
+*.sqlite
+*.db
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# OS / Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

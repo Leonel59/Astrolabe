@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+title: "Astrolabe: Open Scientometrics by ROR"
+message: "If you use Astrolabe in your research, please cite it using the metadata from this file."
+type: software
+authors:
+  - family-names: "Leonel"
+    given-names: "Luis"
+    alias: "Leonel59"
+repository-code: "https://github.com/Leonel59/Astrolabe"
+license: MIT
+keywords:
+  - scientometrics
+  - open-science
+  - openalex
+  - ror
+  - orcid
+  - doi
+  - entity-resolution
+  - local-ai
+  - research-intelligence
+version: "0.1.0"
+date-released: "2026-12-20"

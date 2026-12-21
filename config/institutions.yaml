@@ -1,0 +1,18 @@
+# Astrolabe Institution Configuration
+# Replace or add any institution using its official ROR identifier (https://ror.org).
+
+flagship:
+  short_name: "UNAH"
+  name: "Universidad Nacional Autónoma de Honduras"
+  country_code: "HN"
+  ror_id: null # Populate after confirming with pipeline/fetch_openalex.py --query "..."
+  known_aliases:
+    - "UNAH"
+    - "Univ. Nac. Auton. Honduras"
+    - "National Autonomous University of Honduras"
+    - "Universidad Nacional Autonoma de Honduras"
+
+settings:
+  openalex_base_url: "https://api.openalex.org"
+  polite_pool_email: null # Optional: set an email for OpenAlex polite pool faster rate limits
+  sample_size: 25
