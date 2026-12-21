@@ -1,8 +1,6 @@
 <div align="center">
 
-<img src="assets/astrolabe-logo.jpg" alt="Astrolabe — Obsidian Brass Emblem" width="220" />
-
-<h1>A S T R O L A B E</h1>
+<img src="assets/astrolabe-logo.jpg" alt="Astrolabe — Open Scientometrics" width="760" />
 
 <p><strong>Open Scientometrics by ROR</strong><br/>
 <em>Illuminating invisible research across Latin America and beyond with open identifiers and sovereign local AI.</em></p>
