@@ -7,7 +7,7 @@
 \usepackage{booktabs}
 \usepackage{hyperref}
 \usepackage{geometry}
-\geometry{margin=2.35cm}
+\geometry{margin=2.05cm}
 
 \title{Phantom Counts and the ORCID Mirage:\\
 Auditing OpenAlex Metadata Reliability Across Central American Universities}
@@ -52,14 +52,14 @@ Large-scale comparative studies have established systematic coverage, citation, 
 All data were collected on \textbf{December 21, 2026} from public, unauthenticated REST endpoints (OpenAlex polite pool and Crossref REST API) using zero-dependency Python 3.10+ scripts archived in \textbf{Astrolabe} \cite{mejiaromero2026astrolabe}.
 
 \subsection{Component 1: Regional Profile-vs-\texttt{/works} Gap Audit}
-Using \texttt{pipeline/audit\_region\_gaps.py}, we selected 12 flagship institutions ensuring representation of all seven Central American countries from our 160-institution regional catalog (\texttt{central\_america\_institutions.json}). For each institution's ROR identifier, we retrieved: (a) the cached institutional profile (\texttt{works\_count}, \texttt{cited\_by\_count}), (b) live \texttt{/works} counts using both strict ROR (\texttt{authorships.institutions.ror}) and OpenAlex institution ID (\texttt{institutions.id}), (c) document-type breakdowns via \texttt{group\_by=type}, (d) DOI presence (\texttt{has\_doi:true}), and (e) Open Access status (\texttt{is\_oa:true}). We define the \emph{phantom gap} as:
+Using \texttt{pipeline/audit\_region\_gaps.py}, we selected 12 flagship institutions ensuring representation of all seven Central American countries from our 160-institution regional catalog (\allowbreak\texttt{central\_america\_\allowbreak institutions.json}). For each institution's ROR identifier, we retrieved: (a) the cached institutional profile (\texttt{works\_count}, \texttt{cited\_by\_count}), (b) live \texttt{/works} counts using both strict ROR (\texttt{authorships.\allowbreak institutions.ror}) and OpenAlex institution ID (\texttt{institutions.id}), (c) document-type breakdowns via \texttt{group\_by=type}, (d) DOI presence (\texttt{has\_doi:true}), and (e) Open Access status (\texttt{is\_oa:true}). We define the \emph{phantom gap} as:
 \[
 \Delta_{\text{gap}} = \text{works\_count}_{\text{profile}} - \text{works}_{\text{strict\_ROR}}, \qquad
 \text{Gap\%} = \frac{\Delta_{\text{gap}}}{\text{works\_count}_{\text{profile}}} \times 100.
 \]
 
 \subsection{Component 2: Full-Corpus UNAH Audit}
-For UNAH (\texttt{ror:03xyve152} / \texttt{I169009895}), we extracted the complete strict-ROR corpus (\texttt{unah\_works.jsonl}, $N=5{,}316$ works; \texttt{unah\_researchers.json}, $3{,}817$ unique local authors) and performed an exact set-difference check between \texttt{institutions.id} and \texttt{authorships.institutions.ror} (\texttt{unah\_ror\_gap\_audit.json}). We also audited duplicate OpenAlex IDs, duplicate DOIs, negative citations, null publication years, future-dated records ($\ge 2027$), and candidate duplicate author profiles via normalized-name clustering.
+For UNAH (\texttt{ror:03xyve152} / \texttt{I169009895}), we extracted the complete strict-ROR corpus (\texttt{unah\_works.jsonl}, $N=5{,}316$ works; \texttt{unah\_researchers.json}, $3{,}817$ unique local authors) and performed an exact set-difference check between \texttt{institutions.id} and \texttt{authorships.\allowbreak institutions.ror} (\allowbreak\texttt{unah\_ror\_gap\_\allowbreak audit.json}). We also audited duplicate OpenAlex IDs, duplicate DOIs, negative citations, null publication years, future-dated records ($\ge 2027$), and candidate duplicate author profiles via normalized-name clustering.
 
 \subsection{Component 3: Regional ORCID Mirage Audit}
 Using \texttt{pipeline/audit\_crossref\_and\_orcid.py}, we drew deterministic random samples ($n=200$ works per university, $\text{seed}=42$) from six flagship institutions (UNAH, UES, UCA El Salvador, UNAN-Managua, UCR, and USAC Guatemala). For each sample, we compared \emph{work-level ORCID visibility} (percentage of works with $\ge 1$ ORCID on any author, local or international) against \emph{local unique-author ORCID adoption} (percentage of unique target-ROR authors carrying a verified ORCID). We define the \emph{ORCID Mirage} gap in percentage points (pp) as:
@@ -80,7 +80,8 @@ Table~\ref{tab:regional-gaps} summarizes the live regional discrepancy audit (\t
 \centering
 \caption{OpenAlex cached profile \texttt{works\_count} vs.\ live strict-ROR \texttt{/works} across 12 flagship Central American institutions (snapshot: December 21, 2026).}
 \label{tab:regional-gaps}
-\small
+\footnotesize
+\setlength{\tabcolsep}{4.2pt}
 \begin{tabular}{llrrrrrr}
 \toprule
 \textbf{CC} & \textbf{Institution (ROR)} & \textbf{Profile} & \textbf{Live /works} & \textbf{Gap \%} & \textbf{Articles} & \textbf{Diss.} & \textbf{DOI \%} \\
@@ -115,10 +116,11 @@ Table~\ref{tab:orcid-mirage} compares work-level ORCID presence against unique l
 \centering
 \caption{ORCID Mirage comparison across six flagship Central American universities (seeded OpenAlex samples, $n=200$, $\text{seed}=42$).}
 \label{tab:orcid-mirage}
-\small
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
 \begin{tabular}{llrrrrr}
 \toprule
-\textbf{CC} & \textbf{Institution} & \textbf{Work ORCID \%} & \textbf{Local Author \%} & \textbf{Mirage (pp)} & \textbf{Local Authors} & \textbf{Diss.\ \%} \\
+\textbf{CC} & \textbf{Institution} & \textbf{Work ORCID} & \textbf{Local Author} & \textbf{Mirage (pp)} & \textbf{Authors} & \textbf{Diss.\ \%} \\
 \midrule
 CR & Universidad de Costa Rica & 70.50\% & 56.36\% & +14.14 & 275 & 9.0\% \\
 SV & University of El Salvador & 22.00\% & 9.69\% & +12.31 & 423 & 62.5\% \\
