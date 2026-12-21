@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ASTROLABE — About / Acerca de</title>
+  <meta name="description" content="About Astrolabe — open scientometrics infrastructure to illuminate research across Central America and beyond." />
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+  <style>
+    :root {
+      --bg: #040507;
+      --surface: #0b0e13;
+      --border: rgba(200, 162, 90, 0.17);
+      --border-strong: rgba(200, 162, 90, 0.44);
+      --ivory: #f2ede2;
+      --amber: #e8983e;
+      --brass: #c8a25a;
+      --muted: #9a9488;
+      --font: "Cantarell", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background:
+        radial-gradient(ellipse 80% 50% at 50% -6%, rgba(232, 152, 62, 0.15), transparent 62%),
+        var(--bg);
+      color: var(--ivory);
+      font-family: var(--font);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+    #dust { position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: 0.55; }
+    header.topbar, main, footer { position: relative; z-index: 2; }
+
+    header.topbar {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(4, 5, 7, 0.9); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1120px; margin: 0 auto; padding: 13px 24px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; }
+    .brand svg { width: 34px; height: 34px; }
+    .brand .wm { font-weight: 800; font-size: 16px; letter-spacing: 0.24em; }
+    .brand .wm span { color: var(--amber); }
+    nav { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+    nav a {
+      font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--muted); text-decoration: none; border: 1px solid var(--border); padding: 5px 10px;
+    }
+    nav a:hover { color: var(--amber); border-color: var(--amber); }
+    .lang-toggle { display: inline-flex; border: 1px solid var(--border-strong); }
+    .lang-toggle button {
+      background: transparent; border: none; color: var(--muted); font-family: var(--mono);
+      font-size: 10px; padding: 5px 9px; cursor: pointer; letter-spacing: 0.12em;
+    }
+    .lang-toggle button.active { background: var(--amber); color: #040507; font-weight: 700; }
+
+    main { max-width: 1040px; margin: 0 auto; padding: 56px 24px 80px; }
+
+    .hero { text-align: center; margin-bottom: 54px; }
+    .hero-banner {
+      width: min(760px, 100%);
+      border: 1px solid var(--border);
+      display: block;
+      margin: 0 auto 28px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+    }
+    .eyebrow {
+      font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.3em;
+      text-transform: uppercase; color: var(--amber); margin-bottom: 12px;
+    }
+    h1 { font-size: clamp(28px, 4.4vw, 44px); font-weight: 800; line-height: 1.12; margin-bottom: 14px; }
+    h1 span { color: var(--amber); }
+    .hero p { color: var(--muted); font-size: 15.5px; max-width: 720px; margin: 0 auto; }
+
+    .quote {
+      border-left: 3px solid var(--amber);
+      background: linear-gradient(90deg, rgba(232,152,62,0.09), transparent 75%);
+      padding: 20px 24px;
+      margin: 34px 0 46px;
+      font-size: 16px;
+      color: var(--ivory);
+      font-style: italic;
+    }
+
+    section.block { margin-bottom: 48px; }
+    section.block h2 {
+      font-size: 22px; font-weight: 800; margin-bottom: 14px;
+      padding-bottom: 8px; border-bottom: 1px solid var(--border);
+    }
+    section.block h2 span { color: var(--amber); }
+    section.block p { color: #d6d0c4; font-size: 14.5px; margin-bottom: 12px; }
+
+    .grid-3 {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px; margin-top: 18px;
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); padding: 20px;
+      position: relative;
+    }
+    .card::before {
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--amber), transparent); opacity: 0.6;
+    }
+    .card .tag { font-family: var(--mono); font-size: 10px; letter-spacing: 0.2em; color: var(--amber); text-transform: uppercase; margin-bottom: 8px; }
+    .card h3 { font-size: 17px; font-weight: 800; margin-bottom: 6px; }
+    .card p { font-size: 13px; color: var(--muted); margin: 0; }
+
+    .cta-row {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 42px;
+    }
+    .btn-primary {
+      background: var(--amber); color: #040507; text-decoration: none;
+      padding: 12px 26px; font-family: var(--mono); font-size: 11.5px; font-weight: 700;
+      letter-spacing: 0.2em; text-transform: uppercase;
+    }
+    .btn-ghost {
+      border: 1px solid var(--border-strong); color: var(--ivory); text-decoration: none;
+      padding: 12px 24px; font-family: var(--mono); font-size: 11.5px;
+      letter-spacing: 0.18em; text-transform: uppercase;
+    }
+    .btn-ghost:hover { border-color: var(--amber); color: var(--amber); }
+
+    footer {
+      max-width: 1040px; margin: 0 auto; padding: 26px 24px 60px;
+      border-top: 1px solid var(--border);
+      font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.16em;
+      color: var(--muted); text-transform: uppercase;
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
+    }
+    footer a { color: var(--amber); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <canvas id="dust"></canvas>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">
+        <svg viewBox="0 0 320 320" aria-label="Astrolabe Emblem">
+          <circle cx="160" cy="160" r="102" fill="none" stroke="#f2ede2" stroke-width="3.5"/>
+          <g stroke="#f2ede2" stroke-width="2.5">
+            <line x1="160" y1="58" x2="160" y2="74"/><line x1="160" y1="246" x2="160" y2="262"/>
+            <line x1="58" y1="160" x2="74" y2="160"/><line x1="246" y1="160" x2="262" y2="160"/>
+            <line x1="232" y1="88" x2="220" y2="100"/><line x1="88" y1="232" x2="100" y2="220"/>
+            <line x1="88" y1="88" x2="100" y2="100"/><line x1="232" y1="232" x2="220" y2="220"/>
+          </g>
+          <path d="M 96 135 A 70 70 0 0 1 162 90" fill="none" stroke="#c8a25a" stroke-width="3.2"/>
+          <path d="M 224 185 A 70 70 0 0 1 158 230" fill="none" stroke="#c8a25a" stroke-width="3.2"/>
+          <path d="M 116 148 A 48 48 0 0 1 182 118" fill="none" stroke="#c8a25a" stroke-width="2.6"/>
+          <path d="M 204 172 A 48 48 0 0 1 138 202" fill="none" stroke="#c8a25a" stroke-width="2.6"/>
+          <ellipse cx="160" cy="160" rx="136" ry="33" transform="rotate(-24 160 160)" fill="none" stroke="#f2ede2" stroke-width="3"/>
+          <polygon points="160,30 166,141 154,141" fill="#f2ede2"/>
+          <polygon points="160,290 166,179 154,179" fill="#f2ede2"/>
+          <circle cx="160" cy="160" r="11" fill="#e8983e"/>
+        </svg>
+        <div class="wm">ASTRO<span>LABE</span></div>
+      </a>
+      <nav>
+        <a href="./select.html" data-i18n="nav_region">Región</a>
+        <a href="./atlas.html" data-i18n="nav_atlas">Atlas</a>
+        <span class="lang-toggle">
+          <button type="button" id="lang-en">EN</button>
+          <button type="button" id="lang-es" class="active">ES</button>
+        </span>
+        <a href="./index.html" data-i18n="nav_intro">← Intro</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="hero">
+      <img class="hero-banner" src="../assets/astrolabe-logo.jpg" alt="Astrolabe — Open Scientometrics" />
+      <div class="eyebrow" data-i18n="eyebrow">Acerca de Astrolabe · Manifiesto</div>
+      <h1 data-i18n="h1">Iluminando la ciencia que <span>merece verse</span>.</h1>
+      <p data-i18n="lead">Astrolabe es un observatorio abierto e independiente diseñado para mejorar la visualización, auditoría y descubrimiento de la investigación científica en Centroamérica y más allá.</p>
+    </div>
+
+    <div class="quote" data-i18n="quote">
+      "Para medir lo que produce una universidad, no deberías tener que comprar permiso a una plataforma cerrada."
+    </div>
+
+    <section class="block">
+      <h2 data-i18n="what_h"><span>01 ·</span> ¿Qué es Astrolabe?</h2>
+      <p data-i18n="what_p1">Astrolabe es una plataforma de <strong>cienciometría como código</strong> (<em>scientometrics-as-code</em>) construida exclusivamente sobre identificadores y grafos científicos abiertos: <strong>OpenAlex</strong>, <strong>ROR</strong>, <strong>ORCID</strong> y <strong>DOI</strong>.</p>
+      <p data-i18n="what_p2">En su edición regional actual indexa <strong>160 universidades</strong> en los <strong>7 países de Centroamérica</strong> (Guatemala, Belice, Honduras, El Salvador, Nicaragua, Costa Rica y Panamá), reuniendo <strong>203,345 obras</strong> y cerca de <strong>1.5 millones de citas</strong>.</p>
+    </section>
+
+    <section class="block">
+      <h2 data-i18n="prob_h"><span>02 ·</span> ¿Qué problemas ayuda a resolver?</h2>
+      <div class="grid-3">
+        <div class="card">
+          <div class="tag" data-i18n="p1_t">Visibilidad</div>
+          <h3 data-i18n="p1_h">Ciencia invisible</h3>
+          <p data-i18n="p1_p">Muchas universidades no tienen un panorama público, claro e interactivo de cuánto investigan, en qué áreas destacan y con qué países colaboran.</p>
+        </div>
+        <div class="card">
+          <div class="tag" data-i18n="p2_t">Identidad</div>
+          <h3 data-i18n="p2_h">Brecha de ORCID</h3>
+          <p data-i18n="p2_p">Más de la mitad de muchos autores locales no tiene su ORCID vinculado en los grafos globales, haciendo más difícil rastrear su impacto real.</p>
+        </div>
+        <div class="card">
+          <div class="tag" data-i18n="p3_t">Calidad</div>
+          <h3 data-i18n="p3_h">Ruido y homónimos</h3>
+          <p data-i18n="p3_p">Afiliaciones mal escritas, autores divididos en varios IDs y confusiones entre universidades de nombres similares distorsionan las métricas.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2 data-i18n="tri_h"><span>03 ·</span> La Trilogía</h2>
+      <div class="grid-3">
+        <div class="card">
+          <div class="tag">01 · Web</div>
+          <h3>Astrolabe Observatory</h3>
+          <p data-i18n="t1_p">Plataforma visual bilingüe con mapa de calor global, arcos geodésicos, evolución anual, artículos destacados con DOI y explorador de investigadores.</p>
+        </div>
+        <div class="card">
+          <div class="tag">02 · Pipeline</div>
+          <h3>Rosetta Resolve</h3>
+          <p data-i18n="t2_p">Motor reproducible para extraer metadatos, detectar ruido en cadenas de afiliación y señalar perfiles candidatos a duplicado sin depender de APIs de pago.</p>
+        </div>
+        <div class="card">
+          <div class="tag">03 · Dataset</div>
+          <h3>Open Science Corpus</h3>
+          <p data-i18n="t3_p">Conjunto de datos limpios, versionados y reproducibles preparados para archivo permanente en Zenodo con DOI propio citable.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2 data-i18n="imp_h"><span>04 ·</span> Cómo mejorar la visualización científica</h2>
+      <p data-i18n="imp_p1"><strong>1.</strong> Vincula tu <strong>ORCID</strong> en cada artículo y en tus repositorios. <strong>2.</strong> Usa siempre el identificador <strong>ROR</strong> oficial de tu universidad en la afiliación. <strong>3.</strong> Publica software y datos abiertos con <strong>DOI</strong> permanente en Zenodo.</p>
+      <p data-i18n="imp_p2">Astrolabe fue creado como infraestructura abierta bajo <strong>licencia MIT</strong> por <strong>Luis Leonel (Leonel59)</strong>, con el propósito de poner la ingeniería de datos y la ciencia abierta al servicio de las universidades y sus investigadores.</p>
+    </section>
+
+    <div class="cta-row">
+      <a class="btn-primary" href="./select.html" data-i18n="cta_explore">Explorar Centroamérica →</a>
+      <a class="btn-ghost" href="https://github.com/Leonel59/Astrolabe" target="_blank" rel="noreferrer" data-i18n="cta_gh">Código en GitHub ↗</a>
+    </div>
+  </main>
+
+  <footer>
+    <span data-i18n="foot">Astrolabe · Cienciometría Abierta por ROR · Licencia MIT</span>
+    <a href="https://github.com/Leonel59/Astrolabe" target="_blank" rel="noreferrer">GitHub ↗</a>
+  </footer>
+
+  <script>
+    const I18N = {
+      es: {
+        nav_region: "Región", nav_atlas: "Atlas", nav_intro: "← Intro",
+        eyebrow: "Acerca de Astrolabe · Manifiesto",
+        h1: 'Iluminando la ciencia que <span>merece verse</span>.',
+        lead: "Astrolabe es un observatorio abierto e independiente diseñado para mejorar la visualización, auditoría y descubrimiento de la investigación científica en Centroamérica y más allá.",
+        quote: '"Para medir lo que produce una universidad, no deberías tener que comprar permiso a una plataforma cerrada."',
+        what_h: '<span>01 ·</span> ¿Qué es Astrolabe?',
+        what_p1: "Astrolabe es una plataforma de <strong>cienciometría como código</strong> (<em>scientometrics-as-code</em>) construida exclusivamente sobre identificadores y grafos científicos abiertos: <strong>OpenAlex</strong>, <strong>ROR</strong>, <strong>ORCID</strong> y <strong>DOI</strong>.",
+        what_p2: "En su edición regional actual indexa <strong>160 universidades</strong> en los <strong>7 países de Centroamérica</strong> (Guatemala, Belice, Honduras, El Salvador, Nicaragua, Costa Rica y Panamá), reuniendo <strong>203,345 obras</strong> y cerca de <strong>1.5 millones de citas</strong>.",
+        prob_h: '<span>02 ·</span> ¿Qué problemas ayuda a resolver?',
+        p1_t: "Visibilidad", p1_h: "Ciencia invisible",
+        p1_p: "Muchas universidades no tienen un panorama público, claro e interactivo de cuánto investigan, en qué áreas destacan y con qué países colaboran.",
+        p2_t: "Identidad", p2_h: "Brecha de ORCID",
+        p2_p: "Más de la mitad de muchos autores locales no tiene su ORCID vinculado en los grafos globales, haciendo más difícil rastrear su impacto real.",
+        p3_t: "Calidad", p3_h: "Ruido y homónimos",
+        p3_p: "Afiliaciones mal escritas, autores divididos en varios IDs y confusiones entre universidades de nombres similares distorsionan las métricas.",
+        tri_h: '<span>03 ·</span> La Trilogía',
+        t1_p: "Plataforma visual bilingüe con mapa de calor global, arcos geodésicos, evolución anual, artículos destacados con DOI y explorador de investigadores.",
+        t2_p: "Motor reproducible para extraer metadatos, detectar ruido en cadenas de afiliación y señalar perfiles candidatos a duplicado sin depender de APIs de pago.",
+        t3_p: "Conjunto de datos limpios, versionados y reproducibles preparados para archivo permanente en Zenodo con DOI propio citable.",
+        imp_h: '<span>04 ·</span> Cómo mejorar la visualización científica',
+        imp_p1: "<strong>1.</strong> Vincula tu <strong>ORCID</strong> en cada artículo y en tus repositorios. <strong>2.</strong> Usa siempre el identificador <strong>ROR</strong> oficial de tu universidad en la afiliación. <strong>3.</strong> Publica software y datos abiertos con <strong>DOI</strong> permanente en Zenodo.",
+        imp_p2: "Astrolabe fue creado como infraestructura abierta bajo <strong>licencia MIT</strong> por <strong>Luis Leonel (Leonel59)</strong>, con el propósito de poner la ingeniería de datos y la ciencia abierta al servicio de las universidades y sus investigadores.",
+        cta_explore: "Explorar Centroamérica →", cta_gh: "Código en GitHub ↗",
+        foot: "Astrolabe · Cienciometría Abierta por ROR · Licencia MIT",
+      },
+      en: {
+        nav_region: "Region", nav_atlas: "Atlas", nav_intro: "← Intro",
+        eyebrow: "About Astrolabe · Manifesto",
+        h1: 'Illuminating the science that <span>deserves to be seen</span>.',
+        lead: "Astrolabe is an open, independent observatory built to improve the visualization, auditing, and discovery of scientific research across Central America and beyond.",
+        quote: '"To measure what a university knows, you should not have to purchase permission from a closed platform."',
+        what_h: '<span>01 ·</span> What is Astrolabe?',
+        what_p1: "Astrolabe is a <strong>scientometrics-as-code</strong> platform built exclusively on open scholarly identifiers and graphs: <strong>OpenAlex</strong>, <strong>ROR</strong>, <strong>ORCID</strong>, and <strong>DOI</strong>.",
+        what_p2: "Its current regional edition indexes <strong>160 universities</strong> across all <strong>7 Central American countries</strong> (Guatemala, Belize, Honduras, El Salvador, Nicaragua, Costa Rica, and Panama), spanning <strong>203,345 works</strong> and nearly <strong>1.5 million citations</strong>.",
+        prob_h: '<span>02 ·</span> What problems does it help solve?',
+        p1_t: "Visibility", p1_h: "Invisible science",
+        p1_p: "Many universities lack a clear, public, interactive view of how much they publish, which fields lead, and which countries they collaborate with.",
+        p2_t: "Identity", p2_h: "The ORCID gap",
+        p2_p: "Over half of many local researchers lack a linked ORCID in global graphs, making it harder to track and credit their real impact.",
+        p3_t: "Quality", p3_h: "Noise & homonyms",
+        p3_p: "Inconsistent affiliation strings, split author IDs, and similarly named universities across countries distort scientometric metrics.",
+        tri_h: '<span>03 ·</span> The Trilogy',
+        t1_p: "Bilingual visual platform featuring global intensity choropleth, geodesic arcs, annual timelines, featured DOIs, and researcher explorer.",
+        t2_p: "Reproducible engine to ingest metadata, detect noisy affiliation strings, and flag candidate duplicate profiles without paid APIs.",
+        t3_p: "Clean, versioned, reproducible datasets designed for permanent archival on Zenodo with a citable DOI.",
+        imp_h: '<span>04 ·</span> How to improve research visibility',
+        imp_p1: "<strong>1.</strong> Link your <strong>ORCID</strong> on every paper and repository. <strong>2.</strong> Always include your institution’s official <strong>ROR</strong> identifier in affiliations. <strong>3.</strong> Archive open software and datasets with a permanent <strong>DOI</strong> on Zenodo.",
+        imp_p2: "Astrolabe was created as open infrastructure under the <strong>MIT License</strong> by <strong>Luis Leonel (Leonel59)</strong>, putting data engineering and open science to work for universities and researchers.",
+        cta_explore: "Explore Central America →", cta_gh: "Source on GitHub ↗",
+        foot: "Astrolabe · Open Scientometrics by ROR · MIT License",
+      },
+    };
+    function setLang(l) {
+      const lang = l === "en" ? "en" : "es";
+      document.documentElement.lang = lang;
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const k = el.dataset.i18n;
+        if (I18N[lang][k]) el.innerHTML = I18N[lang][k];
+      });
+      document.getElementById("lang-es").classList.toggle("active", lang === "es");
+      document.getElementById("lang-en").classList.toggle("active", lang === "en");
+      try { localStorage.setItem("astrolabe_lang", lang); } catch {}
+    }
+    document.getElementById("lang-es").addEventListener("click", () => setLang("es"));
+    document.getElementById("lang-en").addEventListener("click", () => setLang("en"));
+    let saved = "es";
+    try { if (localStorage.getItem("astrolabe_lang") === "en") saved = "en"; } catch {}
+    setLang(saved);
+
+    (function dust() {
+      const c = document.getElementById("dust"), ctx = c.getContext("2d");
+      let w, h; const sz = () => { w = c.width = innerWidth; h = c.height = innerHeight; };
+      addEventListener("resize", sz); sz();
+      const ms = Array.from({ length: 55 }, () => ({ x: Math.random()*w, y: Math.random()*h, r: 0.5+Math.random()*1.2, vy: -0.05-Math.random()*0.14, a: 0.12+Math.random()*0.32, amb: Math.random()<0.48 }));
+      (function tick() {
+        ctx.clearRect(0, 0, w, h);
+        for (const m of ms) {
+          m.y += m.vy; if (m.y < -8) { m.y = h + 8; m.x = Math.random()*w; }
+          ctx.fillStyle = m.amb ? `rgba(232,152,62,${m.a})` : `rgba(242,237,226,${m.a*0.7})`;
+          ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, Math.PI*2); ctx.fill();
+        }
+        requestAnimationFrame(tick);
+      })();
+    })();
+  </script>
+</body>
+</html>
