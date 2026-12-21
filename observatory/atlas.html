@@ -1444,25 +1444,25 @@ python3 -m unittest discover -s tests -v</pre>
       };
       const res = { summary: { total_researchers: researcherList.length, with_orcid: withO, missing_orcid: researcherList.length - withO, orcid_pct: pct(withO, researcherList.length), candidate_duplicate_clusters: 0, profiles_in_duplicate_clusters: 0 }, candidate_duplicates: [], researchers: researcherList };
       const gap = { summary: { works_by_openalex_id: works.length, works_by_strict_ror: works.length, only_in_openalex_id: 0, only_in_strict_ror: 0 } };
-      // Unified dark obsidian + brass box for ALL university logos (matching UNAH's box!)
+      // Unified dark obsidian + brass box for ALL university logos (preserve full authentic crest details!)
       const badge = document.getElementById("inst-logo-wrap");
       const logoImg = document.getElementById("inst-logo-img");
       if (badge && logoImg && entry?.logo_asset) {
         const asset = entry.logo_asset;
         const isUnah = entry.ror_code === "03xyve152";
-        const isSvg = asset.toLowerCase().endsWith(".svg");
+        const isMonoWordmark = entry.ror_code === "02yzgww51"; // UCR pure single-color SVG wordmark
         const isJpg = asset.toLowerCase().endsWith(".jpg") || asset.toLowerCase().endsWith(".jpeg");
         logoImg.src = asset;
         logoImg.alt = inst.display_name || rorCode;
-        // Transparent dark-ink SVGs/PNGs render in matching warm ivory on the dark obsidian box!
+        // Preserve full authentic colors & details on crests/escudos; only tint pure mono wordmarks to warm ivory!
         logoImg.style.filter = isUnah
           ? "drop-shadow(0 0 18px rgba(232,152,62,0.16))"
-          : (isJpg
-              ? "drop-shadow(0 0 12px rgba(232,152,62,0.12))"
-              : "brightness(0) invert(0.92) sepia(0.14) saturate(0.55) hue-rotate(356deg) drop-shadow(0 0 12px rgba(232,152,62,0.16))");
+          : (isMonoWordmark
+              ? "brightness(0) invert(0.92) sepia(0.14) saturate(0.55) hue-rotate(356deg) drop-shadow(0 0 12px rgba(232,152,62,0.16))"
+              : "drop-shadow(0 0 14px rgba(232,152,62,0.18))");
         logoImg.style.borderRadius = isJpg ? "4px" : "0";
         logoImg.style.background = isJpg ? "rgba(242,237,226,0.96)" : "transparent";
-        logoImg.style.padding = isJpg ? "6px 8px" : "0";
+        logoImg.style.padding = isJpg ? "5px 7px" : "0";
         badge.title = inst.display_name || rorCode;
         badge.style.background = "linear-gradient(135deg, rgba(232,152,62,0.08), rgba(11,14,19,0.82))";
         badge.style.padding = "14px 20px";
