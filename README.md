@@ -7,6 +7,7 @@
 
 <p>
   <a href="https://doi.org/10.5281/zenodo.25474533"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.25474533.svg" alt="DOI: 10.5281/zenodo.25474533" /></a>
+  <a href="paper/main.tex"><img src="https://img.shields.io/badge/Manuscript-Submitted_to_Scientometrics-0ea5e9?style=flat-square&labelColor=090A0D" alt="Submitted to Scientometrics" /></a>
   <a href="https://leonel59.github.io/Astrolabe/"><img src="https://img.shields.io/badge/Live_Demo-GitHub_Pages-E8983E?style=flat-square&labelColor=090A0D" alt="Live Demo" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-C8A25A?style=flat-square&labelColor=090A0D" alt="MIT License" /></a>
   <img src="https://img.shields.io/badge/Region-Central_America_(7_countries)-EDE8DC?style=flat-square&labelColor=090A0D" alt="Central America" />
