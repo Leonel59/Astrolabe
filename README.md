@@ -59,16 +59,42 @@ Live probe captured on **December 20, 2026** via `pipeline/fetch_openalex.py`:
 | **Works (Institution Profile)** | **5,459** | `I169009895` aggregate count |
 | **Works (Strict ROR Filter)** | **5,316** | `authorships.institutions.ror` |
 | **Immediate Discrepancy Detected** | **143 works** | Baseline target for *Rosetta Resolve* |
-| **Total Citations** | **48,041** | OpenAlex `cited_by_count` |
-| **DOI Coverage *(latest 100 works)*** | **100 / 100** | Sample snapshot |
-| **≥ 1 Author ORCID *(latest 100 works)*** | **85 / 100** | Sample snapshot |
-| **Open Access *(latest 100 works)*** | **95 / 100** | Sample snapshot |
+| **Total Citations** | **47,961** | Summed from `corpus/processed/unah_works.jsonl` (`2026-12-21` snapshot) |
+| **DOI Coverage *(full corpus)*** | **5,010 / 5,316 (94.24%)** | Strict ROR snapshot (`0` duplicate DOIs) |
+| **≥ 1 Author ORCID *(full corpus)*** | **4,240 / 5,316 (79.76%)** | Driven partly by international co-authors |
+| **Unique Target Authors with ORCID** | **1,666 / 3,817 (43.65%)** | **56.35%** of UNAH-linked researchers lack an ORCID |
+| **Open Access *(full corpus)*** | **4,648 / 5,316 (87.43%)** | Strict ROR snapshot |
 
-> Even on day one, comparing OpenAlex's institutional profile against strict ROR linkage reveals a **143-work gap**—demonstrating why automated auditing and local-AI disambiguation matter.
+> **Forensic Clarification (`143`-work gap):** `observatory/data/unah_ror_gap_audit.json` confirms **zero set difference** between OpenAlex's `institutions.id` and strict `authorships.institutions.ror` filters (`5,316` vs `5,316`, `only_in_openalex_id = 0`, `only_in_strict_ror = 0`). The `143`-work discrepancy reflects drift between OpenAlex's **cached profile counter (`works_count = 5,459`)** and its **queryable `/works` index (`5,316`)**, not missing ROR links. Two `2027`-dated records (`W7242451781`, `W7252397178`) are legitimate early-access / future-dated DOIs, and `4` records carry `publication_year = null`.
 
 ---
 
-## IV. Independent Open Infrastructure
+## IV. Regional OpenAlex Discrepancy Audit (7 Countries, 12 Institutions)
+
+Reproducible live audit captured on **December 21, 2026** via `pipeline/audit_region_gaps.py` ([`observatory/data/central_america_gap_audit.json`](observatory/data/central_america_gap_audit.json)):
+
+Across 12 flagship Central American institutions, OpenAlex's cached profile counters sum to **156,159** works versus **125,962** actually queryable via strict ROR `/works` — a **30,197-work phantom gap (19.34% aggregate inflation)** driven largely by institutional-repository dissertation harvests and stale profile counters:
+
+| Country | Institution | Profile `works_count` | Live `/works` (strict ROR) | Gap (%) | Articles | Dissertations | DOI % |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| SV | University of El Salvador (`03sbpft28`) | 21,259 | 10,382 | **+51.16%** | 3,169 | 6,798 | 19.09% |
+| NI | UNAN-Managua (`04084tn63`) | 14,979 | 7,508 | **+49.88%** | 2,926 | 4,306 | 38.99% |
+| CR | Universidad Nacional (`01t466c14`) | 12,793 | 9,603 | **+24.94%** | 7,977 | 313 | 76.51% |
+| NI | National Agrarian University (`02gne5439`) | 3,605 | 3,003 | **+16.70%** | 601 | 2,376 | 17.58% |
+| CR | Instituto Tecnológico de Costa Rica (`04zhrfn38`) | 10,313 | 8,624 | **+16.38%** | 3,923 | 3,391 | 51.39% |
+| CR | Universidad de Costa Rica (`02yzgww51`) | 47,540 | 42,750 | **+10.08%** | 33,210 | 4,107 | 67.82% |
+| CR | UNED Costa Rica (`0529rbt18`) | 7,171 | 6,589 | **+8.12%** | 5,451 | 92 | 87.39% |
+| BZ | University of Belize (`00fgcap50`) | 428 | 404 | **+5.61%** | 303 | 1 | 87.87% |
+| PA | Universidad de Panamá (`0070j0q91`) | 9,696 | 9,366 | **+3.40%** | 8,569 | 2 | 74.36% |
+| HN | UNAH (`03xyve152`) | 5,458 | 5,315 | **+2.62%** | 4,312 | 2 | 94.24% |
+| GT | USAC Guatemala (`01b4w2923`) | 16,071 | 15,693 | **+2.35%** | 5,704 | 8,911 | 36.85% |
+| SV | UCA El Salvador (`02bhgkk43`) | 6,846 | 6,725 | **+1.77%** | 5,911 | 47 | 95.91% |
+
+> **Ranking inversion:** Using raw OpenAlex `works_count`, UES appears nearly `4×` larger than UNAH (`21,259` vs `5,458`). When restricted to queryable `type:article` records, **UNAH (`4,312`) surpasses TEC Costa Rica (`3,923`), UES (`3,169`), and UNAN-Managua (`2,926`)**.
+
+---
+
+## V. Independent Open Infrastructure
 
 **Astrolabe** operates as standalone, open scholarly infrastructure—auditing how an institution's scientific output appears across global open scholarly graphs (`OpenAlex`, `ROR`, `ORCID`, `DOI`) with fully reproducible, versioned code.
 
@@ -100,7 +126,8 @@ Astrolabe/
 ├── config/
 │   └── institutions.yaml        # Target institution config (configurable by ROR_ID)
 ├── pipeline/
-│   └── fetch_openalex.py        # Rosetta Resolve — OpenAlex/ROR discovery CLI
+│   ├── fetch_openalex.py        # Rosetta Resolve — OpenAlex/ROR discovery CLI
+│   └── audit_region_gaps.py     # Regional profile-vs-/works gap & type auditor
 ├── corpus/
 │   ├── raw/                     # Local API snapshots (gitignored)
 │   └── processed/               # Clean datasets for Zenodo archival
