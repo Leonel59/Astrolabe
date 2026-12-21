@@ -67,9 +67,9 @@ Live probe captured on **December 20, 2026** via `pipeline/fetch_openalex.py`:
 
 ---
 
-## IV. Complementary by Design
+## IV. Independent Open Infrastructure
 
-Internal institutional platforms (such as **SGI-UNAH / DICIHT** and regional observatories like **ORICYP / CSUCA**) capture *administrative* research management from the inside out. **Astrolabe** does not replace them—it complements them from the outside in, auditing how an institution's scientific output appears across global open scholarly graphs (`OpenAlex`, `ROR`, `ORCID`, `DOI`).
+**Astrolabe** operates as standalone, open scholarly infrastructure—auditing how an institution's scientific output appears across global open scholarly graphs (`OpenAlex`, `ROR`, `ORCID`, `DOI`) with fully reproducible, versioned code.
 
 ---
 

@@ -28,9 +28,68 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
+    /* Theatrical Stage Canvas Background */
+    #stage-dust {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.65;
+    }
+    header.topbar, section.band, footer { position: relative; z-index: 2; }
+
+    /* Artistic Oppenheimer-styled UNAH Crest Badge */
+    .hero-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .unah-badge {
+      display: flex;
+      align-items: center;
+      padding: 14px 20px;
+      border: 1px solid var(--border-strong);
+      background: linear-gradient(135deg, rgba(232,152,62,0.08), rgba(11,14,19,0.82));
+      backdrop-filter: blur(6px);
+    }
+    .unah-badge img {
+      height: 76px;
+      width: auto;
+      display: block;
+      filter: drop-shadow(0 0 18px rgba(232, 152, 62, 0.16));
+    }
+
+    /* Language Toggle */
+    .lang-toggle {
+      display: inline-flex;
+      border: 1px solid var(--border-strong);
+      overflow: hidden;
+    }
+    .lang-toggle button {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      padding: 5px 9px;
+      cursor: pointer;
+    }
+    .lang-toggle button.active {
+      background: var(--amber);
+      color: #050608;
+      font-weight: 700;
+    }
+
     body {
       background:
-        radial-gradient(circle at 50% -4%, rgba(232, 152, 62, 0.11), transparent 34%),
+        radial-gradient(ellipse 80% 55% at 50% -6%, rgba(232, 152, 62, 0.16), rgba(140, 88, 32, 0.05) 40%, transparent 72%),
+        radial-gradient(ellipse 55% 45% at 15% 45%, rgba(200, 162, 90, 0.045), transparent 65%),
+        radial-gradient(ellipse 50% 40% at 88% 72%, rgba(92, 108, 138, 0.055), transparent 60%),
         var(--bg);
       color: var(--ivory);
       font-family: var(--font);
@@ -389,6 +448,7 @@
   </style>
 </head>
 <body>
+  <canvas id="stage-dust"></canvas>
   <header class="topbar">
     <div class="topbar-inner">
       <a class="brand" href="#top">
@@ -412,62 +472,81 @@
         </svg>
         <div>
           <div class="wm">ASTRO<span>LABE</span></div>
-          <div class="sub">Open Scientometrics Atlas</div>
+          <div class="sub" data-i18n="brand_sub">Open Scientometrics Atlas</div>
         </div>
       </a>
       <nav class="jump">
-        <a href="#atlas">Atlas</a>
-        <a href="#timeline">Timeline</a>
-        <a href="#researchers">Researchers</a>
-        <a href="#network">Partners</a>
-        <a href="#audit">Rosetta Audit</a>
-        <a href="#about">About</a>
-        <a class="intro-link" href="./index.html">← Intro</a>
+        <a href="#atlas" data-i18n="nav_atlas">Atlas</a>
+        <a href="#timeline" data-i18n="nav_timeline">Timeline</a>
+        <a href="#researchers" data-i18n="nav_researchers">Researchers</a>
+        <a href="#network" data-i18n="nav_partners">Partners</a>
+        <a href="#audit" data-i18n="nav_audit">Rosetta Audit</a>
+        <a href="#about" data-i18n="nav_about">About</a>
+        <span class="lang-toggle" aria-label="Language switch">
+          <button type="button" id="lang-en" class="active">EN</button>
+          <button type="button" id="lang-es">ES</button>
+        </span>
+        <a class="intro-link" href="./index.html" data-i18n="nav_intro">← Intro</a>
       </nav>
     </div>
   </header>
 
   <!-- HERO + KPI COMMAND BAR -->
   <section class="band" id="top">
-    <div class="eyebrow">Open Scientometrics · Live OpenAlex Snapshot</div>
-    <h1 class="hero">Mapping the scientific footprint of <span id="inst-short">UNAH</span> in the open.</h1>
-    <p class="lead">Verifiable scientometrics-as-code built exclusively on <code>OpenAlex</code>, <code>ROR</code>, <code>ORCID</code>, and <code>DOI</code> — uniting monograph storytelling with full command-center telemetry.</p>
+    <div class="hero-head">
+      <div style="flex:1;min-width:290px;">
+        <div class="eyebrow" data-i18n="hero_eyebrow">Open Scientometrics · Live OpenAlex Snapshot</div>
+        <h1 class="hero" id="hero-title">Mapping the scientific footprint of <span id="inst-short">UNAH</span> in the open.</h1>
+        <p class="lead" data-i18n="hero_lead">Verifiable scientometrics-as-code built exclusively on <code>OpenAlex</code>, <code>ROR</code>, <code>ORCID</code>, and <code>DOI</code> — uniting monograph storytelling with full command-center telemetry.</p>
+      </div>
+      <!-- Official UNAH Institutional Logo (exact artwork, warm ivory tint) -->
+      <div class="unah-badge" title="Universidad Nacional Autónoma de Honduras">
+        <img src="../assets/unah-logo.png" alt="Universidad Nacional Autónoma de Honduras (UNAH)" />
+      </div>
+    </div>
     <div class="hero-meta" id="hero-meta">Loading real snapshot…</div>
     <div class="kpis" id="kpis"></div>
   </section>
 
   <!-- GLOBAL ARC MAP -->
   <section class="band" id="atlas">
-    <div class="eyebrow">01 · Global Constellation</div>
-    <h2 class="sec-title">One university connected to <span id="country-num">—</span> countries.</h2>
+    <div class="eyebrow" data-i18n="atlas_eyebrow">01 · Global Constellation</div>
+    <h2 class="sec-title" id="atlas-title">One university connected to <span id="country-num">—</span> countries.</h2>
     <div class="panel">
       <div class="panel-head">
         <div>
-          <div class="panel-title">Interactive Geodesic Arc Map</div>
+          <div class="panel-title" data-i18n="map_title">Global Intensity Choropleth &amp; Partner Arcs</div>
           <div class="panel-sub" id="map-subtitle">Scroll to zoom · drag to pan · hover any node</div>
         </div>
         <div class="controls">
-          <input type="search" id="search-partner" placeholder="Filter partner or CC…" />
+          <input type="search" id="search-partner" placeholder="Filter partner or CC…" data-i18n-ph="ph_partner" />
           <select id="partner-limit">
-            <option value="25">Top 25 partners</option>
-            <option value="80" selected>Top 80 partners</option>
-            <option value="150">Top 150 partners</option>
-            <option value="250">All 250 geo-linked</option>
+            <option value="25" data-i18n="opt_top25">Top 25 partners</option>
+            <option value="80" selected data-i18n="opt_top80">Top 80 partners</option>
+            <option value="150" data-i18n="opt_top150">Top 150 partners</option>
+            <option value="250" data-i18n="opt_top250">All 250 geo-linked</option>
           </select>
-          <button class="btn" id="reset-zoom" type="button">Reset View</button>
+          <button class="btn" id="toggle-arcs" type="button">Arcs: OFF</button>
+          <button class="btn" id="reset-zoom" type="button" data-i18n="btn_reset">Reset View</button>
         </div>
       </div>
       <svg id="atlas-map" viewBox="0 0 1100 500" preserveAspectRatio="xMidYMid meet"></svg>
+      <div style="display:flex;align-items:center;justify-content:center;gap:12px;padding:10px 16px;border-top:1px solid var(--border);font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:0.14em;text-transform:uppercase;">
+        <span data-i18n="leg_low">Low</span>
+        <span style="display:inline-block;width:190px;height:7px;background:linear-gradient(90deg,#181c26,#5c3f1d,#b87a2d,#e8983e);border:1px solid rgba(200,162,90,0.3);"></span>
+        <span id="choropleth-max">High</span>
+        <span style="margin-left:12px;color:var(--ivory);" data-i18n="leg_host">■ Honduras (Host)</span>
+      </div>
     </div>
   </section>
 
   <!-- TIMELINE + ORCID CALLOUT -->
   <section class="band" id="timeline">
-    <div class="eyebrow">02 · Trajectory &amp; Visibility Gap</div>
-    <h2 class="sec-title">Annual research output &amp; identifier adoption</h2>
+    <div class="eyebrow" data-i18n="tl_eyebrow">02 · Trajectory &amp; Visibility Gap</div>
+    <h2 class="sec-title" data-i18n="tl_title">Annual research output &amp; identifier adoption</h2>
     <div class="panel">
       <div class="panel-head">
-        <span class="panel-title">Works Published per Year</span>
+        <span class="panel-title" data-i18n="tl_panel">Works Published per Year</span>
         <span id="timeline-range" style="font-family:var(--mono);font-size:11px;color:var(--muted);"></span>
       </div>
       <div id="timeline-wrap">
@@ -483,42 +562,42 @@
 
   <!-- RESEARCHERS SPOTLIGHT + FULL 3,817 DIRECTORY -->
   <section class="band" id="researchers">
-    <div class="eyebrow">03 · Researchers Explorer</div>
-    <h2 class="sec-title">All <span id="researchers-total-head">3,817</span> UNAH-linked researcher profiles</h2>
-    <p class="lead">Click any spotlight card or directory row to open their full personal profile, ORCID status, research topics, and latest DOIs.</p>
+    <div class="eyebrow" data-i18n="res_eyebrow">03 · Researchers Explorer</div>
+    <h2 class="sec-title" id="res-title">All <span id="researchers-total-head">3,817</span> UNAH-linked researcher profiles</h2>
+    <p class="lead" data-i18n="res_lead">Click any spotlight card or directory row to open their full personal profile, ORCID status, research topics, and latest DOIs.</p>
 
     <div class="cards-3" id="spotlight"></div>
 
     <div class="panel" style="margin-top:26px;">
       <div class="panel-head">
         <div>
-          <div class="panel-title">Full Searchable Directory</div>
-          <div class="panel-sub">Filter by ORCID status, minimum output, name, topic, or identifier</div>
+          <div class="panel-title" data-i18n="dir_title">Full Searchable Directory</div>
+          <div class="panel-sub" data-i18n="dir_sub">Filter by ORCID status, minimum output, name, topic, or identifier</div>
         </div>
         <div class="controls">
-          <input type="search" id="search-researcher" placeholder="Search name, topic, ORCID…" />
+          <input type="search" id="search-researcher" placeholder="Search name, topic, ORCID…" data-i18n-ph="ph_researcher" />
           <select id="filter-orcid">
-            <option value="all">All researchers</option>
-            <option value="verified">ORCID Verified only</option>
-            <option value="missing">Missing ORCID only</option>
-            <option value="5plus">≥ 5 works</option>
+            <option value="all" data-i18n="opt_all_r">All researchers</option>
+            <option value="verified" data-i18n="opt_ver">ORCID Verified only</option>
+            <option value="missing" data-i18n="opt_mis">Missing ORCID only</option>
+            <option value="5plus" data-i18n="opt_5p">≥ 5 works</option>
           </select>
           <select id="sort-researcher">
-            <option value="works">Sort: Works</option>
-            <option value="cites">Sort: Citations</option>
-            <option value="recent">Sort: Most Recent</option>
+            <option value="works" data-i18n="sort_works">Sort: Works</option>
+            <option value="cites" data-i18n="sort_cites">Sort: Citations</option>
+            <option value="recent" data-i18n="sort_recent">Sort: Most Recent</option>
           </select>
         </div>
       </div>
       <table>
         <thead>
           <tr>
-            <th>Researcher</th>
+            <th data-i18n="th_researcher">Researcher</th>
             <th>ORCID</th>
-            <th>Primary Topic</th>
-            <th class="num">Years</th>
-            <th class="num">Works</th>
-            <th class="num">Cites</th>
+            <th data-i18n="th_topic">Primary Topic</th>
+            <th class="num" data-i18n="th_years">Years</th>
+            <th class="num" data-i18n="th_works">Works</th>
+            <th class="num" data-i18n="th_cites">Cites</th>
           </tr>
         </thead>
         <tbody id="researchers-tbody"></tbody>
@@ -526,9 +605,9 @@
       <div class="pager">
         <span id="researchers-count">—</span>
         <div style="display:flex;gap:8px;align-items:center;">
-          <button class="btn" id="prev-page" type="button">Prev</button>
+          <button class="btn" id="prev-page" type="button" data-i18n="btn_prev">Prev</button>
           <span id="page-indicator">1 / 1</span>
-          <button class="btn" id="next-page" type="button">Next</button>
+          <button class="btn" id="next-page" type="button" data-i18n="btn_next">Next</button>
         </div>
       </div>
     </div>
@@ -536,40 +615,40 @@
 
   <!-- NETWORK & TOPICS -->
   <section class="band" id="network">
-    <div class="eyebrow">04 · Collaboration &amp; Thematic Matrix</div>
-    <h2 class="sec-title">Top partners, countries &amp; research fields</h2>
+    <div class="eyebrow" data-i18n="net_eyebrow">04 · Collaboration &amp; Thematic Matrix</div>
+    <h2 class="sec-title" data-i18n="net_title">Top partners, countries &amp; research fields</h2>
     <div class="grid-2">
       <div class="panel">
-        <div class="panel-head"><span class="panel-title">Top Partner Institutions</span></div>
+        <div class="panel-head"><span class="panel-title" data-i18n="net_partners">Top Partner Institutions</span></div>
         <table>
-          <thead><tr><th>Institution</th><th>CC</th><th class="num">Works</th><th class="num">Cites</th></tr></thead>
+          <thead><tr><th data-i18n="th_inst">Institution</th><th data-i18n="th_cc">CC</th><th class="num" data-i18n="th_works">Works</th><th class="num" data-i18n="th_cites">Cites</th></tr></thead>
           <tbody id="partners-tbody"></tbody>
         </table>
       </div>
       <div class="panel">
-        <div class="panel-head"><span class="panel-title">Top Collaborating Countries</span></div>
+        <div class="panel-head"><span class="panel-title" data-i18n="net_countries">Top Collaborating Countries</span></div>
         <table>
-          <thead><tr><th>Country</th><th class="num">Works</th><th class="num">Cites</th><th class="bar-cell">Share</th></tr></thead>
+          <thead><tr><th data-i18n="th_country">Country</th><th class="num" data-i18n="th_works">Works</th><th class="num" data-i18n="th_cites">Cites</th><th class="bar-cell" data-i18n="th_share">Share</th></tr></thead>
           <tbody id="countries-tbody"></tbody>
         </table>
       </div>
     </div>
     <div class="grid-2">
       <div class="panel">
-        <div class="panel-head"><span class="panel-title">Primary Research Topics</span></div>
+        <div class="panel-head"><span class="panel-title" data-i18n="net_topics">Primary Research Topics</span></div>
         <table>
-          <thead><tr><th>Topic</th><th class="num">Works</th><th class="bar-cell">Share</th></tr></thead>
+          <thead><tr><th data-i18n="th_topic">Topic</th><th class="num" data-i18n="th_works">Works</th><th class="bar-cell" data-i18n="th_share">Share</th></tr></thead>
           <tbody id="topics-tbody"></tbody>
         </table>
       </div>
       <div class="panel">
-        <div class="panel-head"><span class="panel-title">Document Types &amp; Languages</span></div>
+        <div class="panel-head"><span class="panel-title" data-i18n="net_types">Document Types &amp; Languages</span></div>
         <table>
-          <thead><tr><th>Document Type</th><th class="num">Works</th></tr></thead>
+          <thead><tr><th data-i18n="th_doctype">Document Type</th><th class="num" data-i18n="th_works">Works</th></tr></thead>
           <tbody id="doctypes-tbody"></tbody>
         </table>
         <table style="margin-top:10px;">
-          <thead><tr><th>Language</th><th class="num">Works</th></tr></thead>
+          <thead><tr><th data-i18n="th_lang">Language</th><th class="num" data-i18n="th_works">Works</th></tr></thead>
           <tbody id="languages-tbody"></tbody>
         </table>
       </div>
@@ -578,14 +657,14 @@
 
   <!-- ROSETTA RESOLVE AUDIT -->
   <section class="band" id="audit">
-    <div class="eyebrow">05 · Rosetta Resolve Audit</div>
-    <h2 class="sec-title">Metadata integrity, affiliation noise &amp; duplicate detection</h2>
+    <div class="eyebrow" data-i18n="aud_eyebrow">05 · Rosetta Resolve Audit</div>
+    <h2 class="sec-title" data-i18n="aud_title">Metadata integrity, affiliation noise &amp; duplicate detection</h2>
     <div class="kpis" id="audit-kpis"></div>
     <div class="grid-2">
       <div class="panel">
         <div class="panel-head">
           <div>
-            <div class="panel-title">Noisy Affiliation Clusters</div>
+            <div class="panel-title" data-i18n="aud_aff_title">Noisy Affiliation Clusters</div>
             <div class="panel-sub" id="audit-subtitle">Raw affiliation strings collapsing under normalization</div>
           </div>
         </div>
@@ -594,8 +673,8 @@
       <div class="panel">
         <div class="panel-head">
           <div>
-            <div class="panel-title">Candidate Duplicate Researchers</div>
-            <div class="panel-sub">Identical normalized names across multiple IDs (homonyms flagged)</div>
+            <div class="panel-title" data-i18n="aud_dup_title">Candidate Duplicate Researchers</div>
+            <div class="panel-sub" data-i18n="aud_dup_sub">Identical normalized names across multiple IDs (homonyms flagged)</div>
           </div>
         </div>
         <div id="dup-clusters"></div>
@@ -605,25 +684,24 @@
 
   <!-- ABOUT -->
   <section class="band" id="about" style="border-bottom:none;">
-    <div class="eyebrow">06 · Governance &amp; Reproducibility</div>
-    <h2 class="sec-title">Complementary open scholarly infrastructure</h2>
+    <div class="eyebrow" data-i18n="about_eyebrow">06 · Governance &amp; Reproducibility</div>
+    <h2 class="sec-title" data-i18n="about_title">Independent open scholarly infrastructure</h2>
     <div class="panel">
       <div class="prose">
-        <h3>Complementary by Design</h3>
-        <p>
-          Internal institutional platforms (such as <strong>SGI-UNAH / DICIHT</strong> and regional observatories like
-          <strong>ORICYP / CSUCA</strong>) capture <em>administrative</em> research management from the inside out.
-          <strong>Astrolabe</strong> complements them from the outside in, auditing how research output appears across
-          global open scholarly graphs (<code>OpenAlex</code>, <code>ROR</code>, <code>ORCID</code>, and <code>DOI</code>).
+        <h3 data-i18n="about_h1">Built on Open Standards</h3>
+        <p data-i18n="about_p1">
+          <strong>Astrolabe</strong> is independent open scholarly infrastructure that maps and audits how a university’s
+          scientific output appears across global open graphs (<code>OpenAlex</code>, <code>ROR</code>, <code>ORCID</code>,
+          and <code>DOI</code>) — fully reproducible, transparent, and zero vendor lock-in.
         </p>
-        <h3>Experimental Finding: Profile Rollup vs Live Endpoints</h3>
-        <p>
+        <h3 data-i18n="about_h2">Experimental Finding: Profile Rollup vs Live Endpoints</h3>
+        <p data-i18n="about_p2">
           Querying OpenAlex’s live <code>/works</code> endpoint by both OpenAlex Institution ID (<code>I169009895</code>)
           and strict ROR (<code>03xyve152</code>) returned the <strong>exact same 5,316 works</strong> (<code>0</code>
           missing between them), proving the gap against the precomputed profile counter (<code>5,459</code>) arises
           inside OpenAlex’s institution rollup cache.
         </p>
-        <h3>Reproduce Locally</h3>
+        <h3 data-i18n="about_h3">Reproduce Locally</h3>
         <pre>python3 pipeline/extract_corpus.py --ror https://ror.org/03xyve152 \
   --output-json observatory/data/unah_observatory.json \
   --output-jsonl corpus/processed/unah_works.jsonl
@@ -742,7 +820,7 @@ python3 -m unittest discover -s tests -v</pre>
       state.page = Math.min(Math.max(1, state.page), totalPages);
       const start = (state.page - 1) * state.pageSize;
       const slice = state.filtered.slice(start, start + state.pageSize);
-      document.getElementById("researchers-count").textContent = `Showing ${slice.length} of ${fmt(state.filtered.length)} researchers`;
+      document.getElementById("researchers-count").textContent = `${tr("showing")} ${slice.length} ${tr("of")} ${fmt(state.filtered.length)} ${tr("researchers_w")}`;
       document.getElementById("page-indicator").textContent = `${state.page} / ${totalPages}`;
       document.getElementById("prev-page").disabled = state.page <= 1;
       document.getElementById("next-page").disabled = state.page >= totalPages;
@@ -751,12 +829,12 @@ python3 -m unittest discover -s tests -v</pre>
       tbody.innerHTML = slice.map((r, i) => `
         <tr class="clickable" data-idx="${start + i}">
           <td><strong>${esc(r.display_name)}</strong></td>
-          <td><span class="badge ${r.orcid_verified ? "ok" : "warn"}">${r.orcid_verified ? "Verified" : "Missing"}</span></td>
+          <td><span class="badge ${r.orcid_verified ? "ok" : "warn"}">${r.orcid_verified ? tr("verified") : tr("missing")}</span></td>
           <td style="color:var(--muted);">${esc((r.top_topics || [])[0] || "—")}</td>
           <td class="num">${r.first_year ?? "—"}–${r.last_year ?? "—"}</td>
           <td class="num">${fmt(r.works_count)}</td>
           <td class="num">${fmt(r.cited_by_count)}</td>
-        </tr>`).join("") || `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px;">No researchers match your filter.</td></tr>`;
+        </tr>`).join("") || `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px;">${CURRENT_LANG === "es" ? "Ningún investigador coincide con el filtro." : "No researchers match your filter."}</td></tr>`;
 
       tbody.querySelectorAll("tr.clickable").forEach((tr) => {
         tr.addEventListener("click", () => openDrawer(state.filtered[Number(tr.dataset.idx)]));
@@ -803,15 +881,58 @@ python3 -m unittest discover -s tests -v</pre>
       const proj = d3.geoNaturalEarth1().scale(205).translate([550, 260]);
       const path = d3.geoPath(proj);
       g.append("path").datum(d3.geoGraticule10()).attr("class", "graticule").attr("d", path);
+
+      // M5 Global Intensity Choropleth mapping (ISO numeric -> alpha2)
+      const NUM_TO_A2 = {
+        "840":"US","724":"ES","484":"MX","076":"BR","826":"GB","170":"CO","604":"PE","188":"CR","152":"CL","276":"DE",
+        "250":"FR","032":"AR","380":"IT","124":"CA","320":"GT","222":"SV","558":"NI","591":"PA","218":"EC","756":"CH",
+        "528":"NL","620":"PT","156":"CN","036":"AU","392":"JP","356":"IN","710":"ZA","752":"SE","056":"BE","340":"HN",
+        "040":"AT","578":"NO","208":"DK","246":"FI","372":"IE","616":"PL","643":"RU","792":"TR","410":"KR","858":"UY",
+        "600":"PY","068":"BO","192":"CU","214":"DO","862":"VE"
+      };
+      const cmap = new Map(obs.countries.map((c) => [c.country_code, c]));
+      const topCountry = obs.countries[0];
+      if (topCountry) {
+        document.getElementById("choropleth-max").textContent = `High (${topCountry.country_code}: ${fmt(topCountry.shared_works)} works)`;
+      }
+      const heatColor = d3.scaleSequentialLog()
+        .domain([1, Math.max(10, topCountry?.shared_works || 750)])
+        .interpolator(d3.interpolateRgbBasis(["#181c26", "#5c3f1d", "#b87a2d", "#e8983e"]));
+
       try {
         const topo = await fetch("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json").then((r) => r.json());
-        g.append("g").selectAll("path").data(topojson.feature(topo, topo.objects.countries).features).join("path").attr("class", "land").attr("d", path);
+        g.append("g").selectAll("path").data(topojson.feature(topo, topo.objects.countries).features).join("path")
+          .attr("d", path)
+          .attr("fill", (d) => {
+            const a2 = NUM_TO_A2[String(d.id).padStart(3, "0")];
+            if (a2 === "HN") return "#f2ede2";
+            const rec = cmap.get(a2);
+            return rec ? heatColor(Math.max(1, rec.shared_works)) : "#10131b";
+          })
+          .attr("stroke", "rgba(200,162,90,0.22)")
+          .attr("stroke-width", 0.55)
+          .on("mousemove", (e, d) => {
+            const a2 = NUM_TO_A2[String(d.id).padStart(3, "0")];
+            const rec = cmap.get(a2);
+            if (a2 === "HN") showTT(e, `<div class="tt-name">Honduras (Host)</div><div class="tt-meta">${fmt(obs.summary.works_strict_ror)} total works</div>`);
+            else if (rec) showTT(e, `<div class="tt-name">${esc(d.properties?.name || a2)} (${a2})</div><div class="tt-meta">${fmt(rec.shared_works)} shared works · ${fmt(rec.shared_citations)} cites</div>`);
+            else showTT(e, `<div class="tt-name">${esc(d.properties?.name || "Region")}</div><div class="tt-sub">Not in top choropleth lookup</div>`);
+          })
+          .on("mouseleave", hideTT);
       } catch {}
 
       const arcLayer = g.append("g");
       const nodeLayer = g.append("g");
       const origin = [obs.institution.lon, obs.institution.lat];
       const [ox, oy] = proj(origin);
+      let showArcs = false;
+      const toggleBtn = document.getElementById("toggle-arcs");
+      toggleBtn.addEventListener("click", () => {
+        showArcs = !showArcs;
+        toggleBtn.textContent = showArcs ? "Arcs: ON" : "Arcs: OFF";
+        update();
+      });
+
       const zoom = d3.zoom().scaleExtent([1, 8]).on("zoom", (e) => g.attr("transform", e.transform));
       svg.call(zoom);
       document.getElementById("reset-zoom").addEventListener("click", () => svg.transition().duration(480).call(zoom.transform, d3.zoomIdentity));
@@ -819,47 +940,52 @@ python3 -m unittest discover -s tests -v</pre>
       function update() {
         const q = document.getElementById("search-partner").value.trim().toLowerCase();
         const limit = Number(document.getElementById("partner-limit").value);
-        const list = obs.partners
-          .filter((p) => p.lat != null && p.lon != null)
-          .filter((p) => !q || p.name.toLowerCase().includes(q) || (p.country_code || "").toLowerCase().includes(q))
-          .slice(0, limit);
+        const list = showArcs
+          ? obs.partners
+              .filter((p) => p.lat != null && p.lon != null)
+              .filter((p) => !q || p.name.toLowerCase().includes(q) || (p.country_code || "").toLowerCase().includes(q))
+              .slice(0, limit)
+          : [];
         const maxW = list[0]?.shared_works || 1;
-        document.getElementById("map-subtitle").textContent = `Showing ${list.length} geo-mapped partners radiating from ${obs.institution.city}, ${obs.institution.country_code}`;
+        document.getElementById("map-subtitle").textContent = showArcs
+          ? `Choropleth + ${list.length} partner arcs radiating from ${obs.institution.city}, ${obs.institution.country_code}`
+          : `M5 Global Intensity Choropleth — co-authorship heat across ${fmt(obs.summary.partner_countries_count)} countries (click "Arcs" to overlay partners)`;
 
         arcLayer.selectAll("path").data(list, (d) => d.openalex_id).join(
           (enter) => enter.append("path").attr("class", "arc")
             .attr("d", (d) => path({ type: "LineString", coordinates: [origin, [d.lon, d.lat]] }))
-            .attr("stroke-width", (d) => 0.4 + 2.2 * Math.sqrt(d.shared_works / maxW))
-            .attr("opacity", (d) => 0.14 + 0.56 * Math.sqrt(d.shared_works / maxW)),
+            .attr("stroke", "#f2ede2")
+            .attr("stroke-width", (d) => 0.4 + 2.0 * Math.sqrt(d.shared_works / maxW))
+            .attr("opacity", (d) => 0.16 + 0.56 * Math.sqrt(d.shared_works / maxW)),
           (update) => update
-            .attr("stroke-width", (d) => 0.4 + 2.2 * Math.sqrt(d.shared_works / maxW))
-            .attr("opacity", (d) => 0.14 + 0.56 * Math.sqrt(d.shared_works / maxW)),
+            .attr("stroke-width", (d) => 0.4 + 2.0 * Math.sqrt(d.shared_works / maxW))
+            .attr("opacity", (d) => 0.16 + 0.56 * Math.sqrt(d.shared_works / maxW)),
           (exit) => exit.remove()
         );
         nodeLayer.selectAll("circle.node").data(list, (d) => d.openalex_id).join(
           (enter) => enter.append("circle").attr("class", "node")
             .attr("cx", (d) => proj([d.lon, d.lat])[0]).attr("cy", (d) => proj([d.lon, d.lat])[1])
-            .attr("r", (d) => 1.8 + 4.8 * Math.sqrt(d.shared_works / maxW))
+            .attr("r", (d) => 1.8 + 4.4 * Math.sqrt(d.shared_works / maxW))
             .on("mousemove", (e, d) => {
-              arcLayer.selectAll("path").attr("opacity", (a) => (a.openalex_id === d.openalex_id ? 0.98 : 0.07));
+              arcLayer.selectAll("path").attr("opacity", (a) => (a.openalex_id === d.openalex_id ? 0.98 : 0.08));
               showTT(e, `<div class="tt-name">${esc(d.name)}</div><div class="tt-meta">${fmt(d.shared_works)} works · ${fmt(d.shared_citations)} cites</div><div class="tt-sub">${esc(d.city || "")}${d.city && d.country_code ? ", " : ""}${esc(d.country_code || "")}</div>`);
             })
             .on("mouseleave", () => {
-              arcLayer.selectAll("path").attr("opacity", (d) => 0.14 + 0.56 * Math.sqrt(d.shared_works / maxW));
+              arcLayer.selectAll("path").attr("opacity", (d) => 0.16 + 0.56 * Math.sqrt(d.shared_works / maxW));
               hideTT();
             }),
-          (update) => update.attr("r", (d) => 1.8 + 4.8 * Math.sqrt(d.shared_works / maxW)),
+          (update) => update.attr("r", (d) => 1.8 + 4.4 * Math.sqrt(d.shared_works / maxW)),
           (exit) => exit.remove()
         );
       }
 
       nodeLayer.append("circle").attr("class", "origin-pulse").attr("cx", ox).attr("cy", oy).attr("r", 11);
       nodeLayer.append("circle").attr("cx", ox).attr("cy", oy).attr("r", 5)
-        .attr("fill", "#e8983e").attr("stroke", "#f2ede2").attr("stroke-width", 2).style("cursor", "pointer")
+        .attr("fill", "#e8983e").attr("stroke", "#050608").attr("stroke-width", 2).style("cursor", "pointer")
         .on("mousemove", (e) => showTT(e, `<div class="tt-name">${esc(obs.institution.name)}</div><div class="tt-meta">Origin Hub · ${fmt(obs.summary.works_strict_ror)} works</div><div class="tt-sub">${esc(obs.institution.city)}, ${esc(obs.institution.country_code)}</div>`))
         .on("mouseleave", hideTT);
 
-      document.getElementById("search-partner").addEventListener("input", update);
+      document.getElementById("search-partner").addEventListener("input", () => { if (!showArcs) { showArcs = true; toggleBtn.textContent = "Arcs: ON"; } update(); });
       document.getElementById("partner-limit").addEventListener("change", update);
       update();
     }
@@ -950,7 +1076,258 @@ python3 -m unittest discover -s tests -v</pre>
       renderTimeline(obs);
       renderMap(obs);
     }
-    boot();
+
+    // Theatrical floating dust motes (subtle Oppenheimer stage background)
+    (function initStageDust() {
+      const c = document.getElementById("stage-dust");
+      const ctx = c.getContext("2d");
+      let w, h;
+      const resize = () => {
+        w = c.width = window.innerWidth;
+        h = c.height = window.innerHeight;
+      };
+      window.addEventListener("resize", resize);
+      resize();
+      const motes = Array.from({ length: 75 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: 0.5 + Math.random() * 1.4,
+        vx: (Math.random() - 0.5) * 0.16,
+        vy: -0.06 - Math.random() * 0.18,
+        a: 0.12 + Math.random() * 0.38,
+        amber: Math.random() < 0.48,
+      }));
+      function tick() {
+        ctx.clearRect(0, 0, w, h);
+        for (const m of motes) {
+          m.x += m.vx; m.y += m.vy;
+          if (m.y < -10) { m.y = h + 10; m.x = Math.random() * w; }
+          if (m.x < -10) m.x = w + 10;
+          if (m.x > w + 10) m.x = -10;
+          ctx.fillStyle = m.amber ? `rgba(232,152,62,${m.a})` : `rgba(242,237,226,${m.a * 0.7})`;
+          ctx.beginPath();
+          ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    })();
+
+    // Clean EN / ES Bilingual Toggle (100% full-page translation, persisted in localStorage)
+    let CURRENT_LANG = "en";
+    try { if (localStorage.getItem("astrolabe_lang") === "es") CURRENT_LANG = "es"; } catch {}
+    let CACHED_OBS = null, CACHED_RES = null, CACHED_GAP = null;
+
+    const I18N = {
+      en: {
+        brand_sub: "Open Scientometrics Atlas",
+        nav_atlas: "Atlas", nav_timeline: "Timeline", nav_researchers: "Researchers",
+        nav_partners: "Partners", nav_audit: "Rosetta Audit", nav_about: "About", nav_intro: "← Intro",
+        hero_eyebrow: "Open Scientometrics · Live OpenAlex Snapshot",
+        hero_title: 'Mapping the scientific footprint of <span id="inst-short">UNAH</span> in the open.',
+        hero_lead: "Verifiable scientometrics-as-code built exclusively on <code>OpenAlex</code>, <code>ROR</code>, <code>ORCID</code>, and <code>DOI</code> — uniting monograph storytelling with full command-center telemetry.",
+        atlas_eyebrow: "01 · Global Constellation",
+        map_title: "Global Intensity Choropleth & Partner Arcs",
+        ph_partner: "Filter partner or CC…",
+        opt_top25: "Top 25 partners", opt_top80: "Top 80 partners", opt_top150: "Top 150 partners", opt_top250: "All 250 geo-linked",
+        btn_reset: "Reset View", leg_low: "Low", leg_host: "■ Honduras (Host)",
+        tl_eyebrow: "02 · Trajectory & Visibility Gap", tl_title: "Annual research output & identifier adoption", tl_panel: "Works Published per Year",
+        res_eyebrow: "03 · Researchers Explorer",
+        res_lead: "Click any spotlight card or directory row to open their full personal profile, ORCID status, research topics, and latest DOIs.",
+        dir_title: "Full Searchable Directory", dir_sub: "Filter by ORCID status, minimum output, name, topic, or identifier",
+        ph_researcher: "Search name, topic, ORCID…",
+        opt_all_r: "All researchers", opt_ver: "ORCID Verified only", opt_mis: "Missing ORCID only", opt_5p: "≥ 5 works",
+        sort_works: "Sort: Works", sort_cites: "Sort: Citations", sort_recent: "Sort: Most Recent",
+        th_researcher: "Researcher", th_topic: "Primary Topic", th_years: "Years", th_works: "Works", th_cites: "Cites",
+        th_inst: "Institution", th_cc: "CC", th_country: "Country", th_share: "Share", th_doctype: "Document Type", th_lang: "Language",
+        btn_prev: "Prev", btn_next: "Next",
+        net_eyebrow: "04 · Collaboration & Thematic Matrix", net_title: "Top partners, countries & research fields",
+        net_partners: "Top Partner Institutions", net_countries: "Top Collaborating Countries",
+        net_topics: "Primary Research Topics", net_types: "Document Types & Languages",
+        aud_eyebrow: "05 · Rosetta Resolve Audit", aud_title: "Metadata integrity, affiliation noise & duplicate detection",
+        aud_aff_title: "Noisy Affiliation Clusters", aud_dup_title: "Candidate Duplicate Researchers",
+        aud_dup_sub: "Identical normalized names across multiple IDs (homonyms flagged)",
+        about_eyebrow: "06 · Governance & Reproducibility", about_title: "Independent open scholarly infrastructure",
+        about_h1: "Built on Open Standards",
+        about_p1: "<strong>Astrolabe</strong> is independent open scholarly infrastructure that maps and audits how a university’s scientific output appears across global open graphs (<code>OpenAlex</code>, <code>ROR</code>, <code>ORCID</code>, and <code>DOI</code>) — fully reproducible, transparent, and zero vendor lock-in.",
+        about_h2: "Experimental Finding: Profile Rollup vs Live Endpoints",
+        about_p2: "Querying OpenAlex’s live <code>/works</code> endpoint by both OpenAlex Institution ID (<code>I169009895</code>) and strict ROR (<code>03xyve152</code>) returned the <strong>exact same 5,316 works</strong> (<code>0</code> missing between them), proving the gap against the precomputed profile counter (<code>5,459</code>) arises inside OpenAlex’s institution rollup cache.",
+        about_h3: "Reproduce Locally",
+        verified: "Verified", missing: "Missing", orcid_ok: "ORCID ✓", orcid_missing: "ORCID missing",
+        works_w: "works", cites_w: "cites", countries_w: "countries",
+        kpi_works: "Works (Strict ROR)", kpi_profile: "Profile", kpi_cites: "Total Citations", kpi_sum: "OpenAlex sum",
+        kpi_doi: "DOI Coverage", kpi_orcid: "UNAH Author ORCID", kpi_oa: "Open Access", kpi_intl: "International",
+        kpi_partners: "Partner Insts", kpi_geo: "geo-mapped",
+        aud_k1: "Profile Rollup", aud_k2: "Live Works (ID)", aud_k3: "Live Works (ROR)", aud_k4: "ID vs ROR Diff",
+        aud_k4s: "Exact set match!", aud_k5: "Raw Affiliations", aud_k6: "Duplicate Authors",
+        tag_aff: "affiliation cluster", tag_hom: "Homonym (ORCID conflict)", tag_dup: "Candidate duplicate",
+        showing: "Showing", of: "of", researchers_w: "researchers", snapshot: "Snapshot",
+        arcs_on: "Arcs: ON", arcs_off: "Arcs: OFF", high: "High",
+      },
+      es: {
+        brand_sub: "Atlas de Cienciometría Abierta",
+        nav_atlas: "Atlas", nav_timeline: "Evolución", nav_researchers: "Investigadores",
+        nav_partners: "Socios", nav_audit: "Auditoría Rosetta", nav_about: "Acerca", nav_intro: "← Intro",
+        hero_eyebrow: "Cienciometría Abierta · Instantánea Real de OpenAlex",
+        hero_title: 'Mapeando la huella científica de la <span id="inst-short">UNAH</span> en abierto.',
+        hero_lead: "Cienciometría verificable como código construida exclusivamente sobre <code>OpenAlex</code>, <code>ROR</code>, <code>ORCID</code> y <code>DOI</code> — uniendo narrativa visual con telemetría de centro de mando.",
+        atlas_eyebrow: "01 · Constelación Global",
+        map_title: "Mapa de Intensidad Global y Arcos de Colaboración",
+        ph_partner: "Filtrar socio o país…",
+        opt_top25: "Top 25 socios", opt_top80: "Top 80 socios", opt_top150: "Top 150 socios", opt_top250: "Los 250 geolocalizados",
+        btn_reset: "Restablecer", leg_low: "Bajo", leg_host: "■ Honduras (Sede)",
+        tl_eyebrow: "02 · Trayectoria y Brecha de Visibilidad", tl_title: "Producción científica anual y adopción de identificadores", tl_panel: "Obras Publicadas por Año",
+        res_eyebrow: "03 · Explorador de Investigadores",
+        res_lead: "Haz clic en cualquier tarjeta o fila del directorio para abrir su perfil completo, estado ORCID, temas y últimos DOIs.",
+        dir_title: "Directorio Completo con Búsqueda", dir_sub: "Filtra por estado ORCID, producción mínima, nombre, tema o identificador",
+        ph_researcher: "Buscar nombre, tema, ORCID…",
+        opt_all_r: "Todos los investigadores", opt_ver: "Solo ORCID verificado", opt_mis: "Solo sin ORCID", opt_5p: "≥ 5 obras",
+        sort_works: "Orden: Obras", sort_cites: "Orden: Citas", sort_recent: "Orden: Más reciente",
+        th_researcher: "Investigador", th_topic: "Tema Principal", th_years: "Años", th_works: "Obras", th_cites: "Citas",
+        th_inst: "Institución", th_cc: "País", th_country: "País", th_share: "Cuota", th_doctype: "Tipo de Documento", th_lang: "Idioma",
+        btn_prev: "Ant.", btn_next: "Sig.",
+        net_eyebrow: "04 · Matriz de Colaboración y Temas", net_title: "Principales socios, países y áreas de investigación",
+        net_partners: "Principales Instituciones Socias", net_countries: "Principales Países Colaboradores",
+        net_topics: "Principales Temas de Investigación", net_types: "Tipos de Documento e Idiomas",
+        aud_eyebrow: "05 · Auditoría Rosetta Resolve", aud_title: "Integridad de metadatos, ruido en afiliaciones y duplicados",
+        aud_aff_title: "Clústeres de Afiliaciones Ruidosas", aud_dup_title: "Investigadores Candidatos a Duplicado",
+        aud_dup_sub: "Nombres normalizados idénticos en múltiples IDs (homónimos marcados)",
+        about_eyebrow: "06 · Gobernanza y Reproducibilidad", about_title: "Infraestructura científica abierta e independiente",
+        about_h1: "Construido sobre Estándares Abiertos",
+        about_p1: "<strong>Astrolabe</strong> es infraestructura científica abierta e independiente que mapea y audita cómo se refleja la producción académica en los grafos globales abiertos (<code>OpenAlex</code>, <code>ROR</code>, <code>ORCID</code> y <code>DOI</code>) — totalmente reproducible, transparente y sin ataduras a proveedores.",
+        about_h2: "Hallazgo Experimental: Perfil vs Endpoints en Vivo",
+        about_p2: "Al consultar el endpoint <code>/works</code> de OpenAlex tanto por ID institucional (<code>I169009895</code>) como por ROR estricto (<code>03xyve152</code>) se obtuvieron exactamente las <strong>mismas 5,316 obras</strong> (<code>0</code> de diferencia), demostrando que la brecha frente al contador del perfil (<code>5,459</code>) proviene de la caché agregada interna de OpenAlex.",
+        about_h3: "Reproducir Localmente",
+        verified: "Verificado", missing: "Sin ORCID", orcid_ok: "ORCID ✓", orcid_missing: "Sin ORCID",
+        works_w: "obras", cites_w: "citas", countries_w: "países",
+        kpi_works: "Obras (ROR estricto)", kpi_profile: "Perfil", kpi_cites: "Citas Totales", kpi_sum: "Suma OpenAlex",
+        kpi_doi: "Cobertura DOI", kpi_orcid: "ORCID Autores UNAH", kpi_oa: "Acceso Abierto", kpi_intl: "Internacional",
+        kpi_partners: "Inst. Socias", kpi_geo: "geolocalizadas",
+        aud_k1: "Total del Perfil", aud_k2: "Obras en vivo (ID)", aud_k3: "Obras en vivo (ROR)", aud_k4: "Dif. ID vs ROR",
+        aud_k4s: "¡Conjuntos exactos!", aud_k5: "Afiliaciones únicas", aud_k6: "Autores duplicados",
+        tag_aff: "clúster de afiliación", tag_hom: "Homónimo (conflicto ORCID)", tag_dup: "Candidato duplicado",
+        showing: "Mostrando", of: "de", researchers_w: "investigadores", snapshot: "Corte",
+        arcs_on: "Arcos: ON", arcs_off: "Arcos: OFF", high: "Alto",
+      },
+    };
+    const tr = (key) => (I18N[CURRENT_LANG] || I18N.en)[key] || key;
+
+    function renderDynamicLocalized() {
+      if (!CACHED_OBS || !CACHED_RES || !CACHED_GAP) return;
+      const obs = CACHED_OBS, res = CACHED_RES, gap = CACHED_GAP;
+      const s = obs.summary, gs = gap.summary;
+
+      document.getElementById("atlas-title").innerHTML = CURRENT_LANG === "es"
+        ? `Una universidad conectada con <span id="country-num">${fmt(s.partner_countries_count)}</span> países.`
+        : `One university connected to <span id="country-num">${fmt(s.partner_countries_count)}</span> countries.`;
+      document.getElementById("res-title").innerHTML = CURRENT_LANG === "es"
+        ? `Los <span id="researchers-total-head">${fmt(res.summary.total_researchers)}</span> perfiles de investigadores vinculados a la UNAH`
+        : `All <span id="researchers-total-head">${fmt(res.summary.total_researchers)}</span> UNAH-linked researcher profiles`;
+
+      document.getElementById("hero-meta").innerHTML =
+        `<strong>${esc(obs.institution.name)}</strong> · <a href="${esc(obs.institution.ror)}" target="_blank" rel="noreferrer">${esc(obs.institution.ror.replace("https://",""))}</a> · <a href="${esc(obs.institution.openalex_id)}" target="_blank" rel="noreferrer">${esc(obs.institution.openalex_id.replace("https://openalex.org/",""))}</a> · ${tr("snapshot")} ${esc(obs.generated_at)}`;
+
+      document.getElementById("kpis").innerHTML = [
+        { l: tr("kpi_works"), v: fmt(s.works_strict_ror), s: `${tr("kpi_profile")}: ${fmt(obs.institution.profile_works_count)}`, a: true },
+        { l: tr("kpi_cites"), v: fmt(s.total_citations), s: tr("kpi_sum") },
+        { l: tr("kpi_doi"), v: `${s.doi_pct}%`, s: `${fmt(s.with_doi)} ${tr("works_w")}` },
+        { l: tr("kpi_orcid"), v: `${s.target_authors_orcid_pct}%`, s: `${fmt(res.summary.with_orcid)} / ${fmt(res.summary.total_researchers)}`, a: true },
+        { l: tr("kpi_oa"), v: `${s.oa_pct}%`, s: `${fmt(s.open_access)} ${tr("works_w")}` },
+        { l: tr("kpi_intl"), v: `${s.international_pct}%`, s: `${fmt(s.partner_countries_count)} ${tr("countries_w")}` },
+        { l: tr("kpi_partners"), v: fmt(s.partner_institutions_count), s: `${fmt(s.partner_institutions_with_coords)} ${tr("kpi_geo")}` },
+      ].map(kpiCard).join("");
+
+      const topCountry = obs.countries[0];
+      if (topCountry) {
+        document.getElementById("choropleth-max").textContent = `${tr("high")} (${topCountry.country_code}: ${fmt(topCountry.shared_works)} ${tr("works_w")})`;
+      }
+      const toggleBtn = document.getElementById("toggle-arcs");
+      if (toggleBtn) toggleBtn.textContent = toggleBtn.textContent.includes("ON") ? tr("arcs_on") : tr("arcs_off");
+
+      const missingPct = (100 - s.target_authors_orcid_pct).toFixed(2);
+      document.getElementById("gap-headline").textContent = CURRENT_LANG === "es"
+        ? `El ${missingPct}% de los investigadores vinculados a la UNAH no tiene ORCID.`
+        : `${missingPct}% of UNAH-linked researchers lack an ORCID.`;
+      document.getElementById("gap-body").textContent = CURRENT_LANG === "es"
+        ? `De ${fmt(res.summary.total_researchers)} investigadores vinculados al ROR 03xyve152, ${fmt(res.summary.with_orcid)} tienen ORCID verificado y ${fmt(res.summary.missing_orcid)} no — aunque el ${s.orcid_pct}% de las obras muestre al menos un ORCID gracias a coautores internacionales.`
+        : `Out of ${fmt(res.summary.total_researchers)} researchers linked to ROR 03xyve152, ${fmt(res.summary.with_orcid)} carry a verified ORCID and ${fmt(res.summary.missing_orcid)} do not — even though ${s.orcid_pct}% of works display at least one ORCID thanks to international co-authors.`;
+
+      // Spotlight
+      const spot = document.getElementById("spotlight");
+      spot.innerHTML = res.researchers.slice(0, 6).map((r, idx) => `
+        <div class="r-card" data-spot="${idx}">
+          <div class="name">${esc(r.display_name)}</div>
+          <div class="meta">${fmt(r.works_count)} ${tr("works_w")} · ${fmt(r.cited_by_count)} ${tr("cites_w")} · ${r.orcid_verified ? tr("orcid_ok") : tr("orcid_missing")}</div>
+          <div class="topic">${esc((r.top_topics || [])[0] || "Multidisciplinary")}</div>
+        </div>`).join("");
+      spot.querySelectorAll(".r-card").forEach((el) => {
+        el.addEventListener("click", () => openDrawer(res.researchers[Number(el.dataset.spot)]));
+      });
+
+      // Audit
+      const aa = obs.affiliation_audit;
+      document.getElementById("audit-kpis").innerHTML = [
+        { l: tr("aud_k1"), v: fmt(obs.institution.profile_works_count), s: "institutions endpoint" },
+        { l: tr("aud_k2"), v: fmt(gs.works_by_openalex_id), s: "authorships.id" },
+        { l: tr("aud_k3"), v: fmt(gs.works_by_strict_ror), s: "authorships.ror", a: true },
+        { l: tr("aud_k4"), v: fmt(gs.only_in_openalex_id + gs.only_in_strict_ror), s: tr("aud_k4s"), a: true },
+        { l: tr("aud_k5"), v: fmt(aa.unique_raw_strings), s: `${fmt(aa.collapsing_clusters_count)} clusters` },
+        { l: tr("aud_k6"), v: fmt(res.summary.candidate_duplicate_clusters), s: `${fmt(res.summary.profiles_in_duplicate_clusters)} profiles` },
+      ].map(kpiCard).join("");
+      document.getElementById("audit-subtitle").textContent = CURRENT_LANG === "es"
+        ? `${fmt(aa.unique_raw_strings)} cadenas únicas sin limpiar → ${fmt(aa.unique_normalized_keys)} claves normalizadas`
+        : `${fmt(aa.unique_raw_strings)} unique raw strings → ${fmt(aa.unique_normalized_keys)} normalized keys`;
+      document.getElementById("audit-clusters").innerHTML = aa.top_noisy_clusters.slice(0, 7).map((c) => `
+        <div class="cluster">
+          <div class="cluster-head"><span>${c.variant_count} ${CURRENT_LANG === "es" ? "variantes" : "variants"} · ${fmt(c.occurrences)} ${CURRENT_LANG === "es" ? "menciones" : "mentions"}</span><span class="badge amber">${tr("tag_aff")}</span></div>
+          ${c.examples.slice(0, 3).map((e) => `<div class="cluster-item">${esc(e)}</div>`).join("")}
+        </div>`).join("");
+      document.getElementById("dup-clusters").innerHTML = res.candidate_duplicates.slice(0, 8).map((dc) => `
+        <div class="cluster">
+          <div class="cluster-head"><span>${esc(dc.normalized_name)} (${dc.profile_count} IDs · ${fmt(dc.combined_works)} ${tr("works_w")})</span><span class="badge ${dc.has_orcid_conflict ? "warn" : "amber"}">${dc.has_orcid_conflict ? tr("tag_hom") : tr("tag_dup")}</span></div>
+          ${dc.profiles.map((p) => `<div class="cluster-item">${esc(p.display_name)} · ${esc(p.openalex_id)} · ${fmt(p.works_count)} ${tr("works_w")} · ${p.orcid ? esc(p.orcid.replace("https://orcid.org/", "ORCID ")) : (CURRENT_LANG === "es" ? "sin ORCID" : "no ORCID")}</div>`).join("")}
+        </div>`).join("");
+
+      if (state.filtered.length) renderResearchersPage();
+    }
+
+    function setLang(lang) {
+      CURRENT_LANG = lang === "es" ? "es" : "en";
+      const dict = I18N[CURRENT_LANG];
+      document.documentElement.lang = CURRENT_LANG;
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const k = el.dataset.i18n;
+        if (dict[k]) el.innerHTML = dict[k];
+      });
+      document.querySelectorAll("[data-i18n-ph]").forEach((el) => {
+        const k = el.dataset.i18nPh;
+        if (dict[k]) el.placeholder = dict[k];
+      });
+      document.getElementById("hero-title").innerHTML = dict.hero_title;
+      document.getElementById("lang-en").classList.toggle("active", CURRENT_LANG === "en");
+      document.getElementById("lang-es").classList.toggle("active", CURRENT_LANG === "es");
+      try { localStorage.setItem("astrolabe_lang", CURRENT_LANG); } catch {}
+      renderDynamicLocalized();
+    }
+    document.getElementById("lang-en").addEventListener("click", () => setLang("en"));
+    document.getElementById("lang-es").addEventListener("click", () => setLang("es"));
+
+    // Hook into boot results cleanly
+    const _origBoot = boot;
+    boot = async function() {
+      await _origBoot();
+    };
+    async function bootWithCache() {
+      const [obs, res, gap] = await Promise.all([
+        fetch("./data/unah_observatory.json").then((r) => r.json()),
+        fetch("./data/unah_researchers.json").then((r) => r.json()),
+        fetch("./data/unah_ror_gap_audit.json").then((r) => r.json()),
+      ]);
+      CACHED_OBS = obs; CACHED_RES = res; CACHED_GAP = gap;
+      setLang(CURRENT_LANG);
+    }
+    boot().then(bootWithCache);
   </script>
 </body>
 </html>
