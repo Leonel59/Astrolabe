@@ -445,6 +445,41 @@
       display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
     }
     footer a { color: var(--amber); text-decoration: none; }
+
+    /* Mobile Responsive Layout */
+    @media (max-width: 768px) {
+      .topbar-inner { padding: 10px 14px; gap: 10px; }
+      .brand .wm { font-size: 14.5px; letter-spacing: 0.18em; }
+      .brand svg { width: 32px; height: 32px; }
+      nav.jump {
+        width: 100%;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        gap: 10px;
+        padding-bottom: 4px;
+      }
+      nav.jump a, .lang-toggle { flex-shrink: 0; }
+      section.band { padding: 34px 14px; }
+      .hero-head { flex-direction: column; align-items: flex-start; gap: 16px; }
+      .unah-badge { padding: 10px 14px; }
+      .unah-badge img { height: 54px; }
+      .kpis { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+      .kpi { padding: 12px; }
+      .kpi .val { font-size: 21px; }
+      .panel-head { padding: 12px 14px; }
+      .controls { width: 100%; }
+      .controls input[type="search"], .controls select { width: 100%; }
+      #atlas-map { height: 300px; }
+      #timeline-svg { height: 180px; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .cards-3 { grid-template-columns: 1fr; }
+      .panel { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      table { min-width: 480px; }
+      .callout { padding: 18px 16px; }
+      .pager { flex-direction: column; gap: 10px; align-items: flex-start; }
+      footer { padding: 24px 14px 48px; flex-direction: column; align-items: center; text-align: center; }
+    }
   </style>
 </head>
 <body>
