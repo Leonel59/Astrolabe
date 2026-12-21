@@ -9,7 +9,7 @@
     "total_works": 203345,
     "total_citations": 1496417,
     "with_local_snapshot": 1,
-    "with_official_logo": 40
+    "with_official_logo": 36
   },
   "countries": [
     {
@@ -187,7 +187,7 @@
       "homepage_url": "https://www.up.ac.pa",
       "has_local_snapshot": false,
       "local_snapshot": null,
-      "logo_asset": "../assets/logos/0070j0q91.jpg"
+      "logo_asset": null
     },
     {
       "ror": "https://ror.org/0529rbt18",
@@ -421,7 +421,7 @@
       "homepage_url": "https://www.unanleon.edu.ni/",
       "has_local_snapshot": false,
       "local_snapshot": null,
-      "logo_asset": "../assets/logos/024ce2263.png"
+      "logo_asset": null
     },
     {
       "ror": "https://ror.org/00brc6r59",
@@ -439,7 +439,7 @@
       "homepage_url": "https://www.uni.edu.ni/",
       "has_local_snapshot": false,
       "local_snapshot": null,
-      "logo_asset": "../assets/logos/00brc6r59.jpg"
+      "logo_asset": null
     },
     {
       "ror": "https://ror.org/03gxj8t57",
@@ -547,7 +547,7 @@
       "homepage_url": "http://www.utec.edu.sv/",
       "has_local_snapshot": false,
       "local_snapshot": null,
-      "logo_asset": "../assets/logos/01jmr1174.png"
+      "logo_asset": null
     },
     {
       "ror": "https://ror.org/05s3rh916",
@@ -853,7 +853,7 @@
       "homepage_url": "https://www.unicah.edu/",
       "has_local_snapshot": false,
       "local_snapshot": null,
-      "logo_asset": "../assets/logos/02fnq4841.webp"
+      "logo_asset": "../assets/logos/02fnq4841.png"
     },
     {
       "ror": "https://ror.org/02x62qd57",
