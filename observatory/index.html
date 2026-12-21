@@ -199,10 +199,44 @@
     }
     requestAnimationFrame(loop);
 
-    document.getElementById("open-btn").addEventListener("click", () => {
+    const stageEl = document.getElementById("stage");
+    const openBtn = document.getElementById("open-btn");
+    let navTimer = null;
+
+    function resetStage(instant = false) {
+      if (navTimer) {
+        clearTimeout(navTimer);
+        navTimer = null;
+      }
+      warping = false;
+      accel = 1;
+      openBtn.disabled = false;
+
+      if (instant) {
+        stageEl.style.transition = "none";
+        stageEl.classList.remove("warping");
+        void stageEl.offsetWidth;
+        stageEl.style.transition = "";
+        ctx.fillStyle = "#040507";
+        ctx.fillRect(0, 0, W, H);
+      } else {
+        stageEl.classList.remove("warping");
+      }
+    }
+
+    window.addEventListener("pageshow", (event) => {
+      resetStage(Boolean(event.persisted));
+    });
+
+    openBtn.addEventListener("click", () => {
+      if (warping) return;
       warping = true;
-      document.getElementById("stage").classList.add("warping");
-      setTimeout(() => { window.location.href = "./select.html"; }, 760);
+      openBtn.disabled = true;
+      stageEl.classList.add("warping");
+      navTimer = setTimeout(() => {
+        navTimer = null;
+        window.location.href = "./select.html";
+      }, 760);
     });
   </script>
 </body>
