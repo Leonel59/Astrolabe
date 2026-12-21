@@ -9,7 +9,7 @@
     "total_works": 203345,
     "total_citations": 1496417,
     "with_local_snapshot": 1,
-    "with_official_logo": 14
+    "with_official_logo": 40
   },
   "countries": [
     {
@@ -187,7 +187,7 @@
       "homepage_url": "https://www.up.ac.pa",
       "has_local_snapshot": false,
       "local_snapshot": null,
-      "logo_asset": null
+      "logo_asset": "../assets/logos/0070j0q91.jpg"
     },
     {
       "ror": "https://ror.org/0529rbt18",
@@ -205,7 +205,7 @@
       "homepage_url": "https://www.uned.ac.cr/",
       "has_local_snapshot": false,
       "local_snapshot": null,
-      "logo_asset": null
+      "logo_asset": "../assets/logos/0529rbt18.svg"
     },
     {
       "ror": "https://ror.org/02bhgkk43",
@@ -277,7 +277,7 @@
       "homepage_url": "https://utp.ac.pa/",
       "has_local_snapshot": false,
       "local_snapshot": null,
-      "logo_asset": null
+      "logo_asset": "../assets/logos/030ve2c48.jpg"
     },
     {
       "ror": "https://ror.org/05tkvpg69",
@@ -295,7 +295,7 @@
       "homepage_url": "https://www.catie.ac.cr/",
       "has_local_snapshot": false,
       "local_snapshot": null,
-      "logo_asset": null
+      "logo_asset": "../assets/logos/05tkvpg69.png"
     },
     {
       "ror": "https://ror.org/03n0yd032",
@@ -331,7 +331,7 @@
       "homepage_url": "https://umecit.edu.pa",
       "has_local_snapshot": false,
       "local_snapshot": null,
-      "logo_asset": null
+      "logo_asset": "../assets/logos/017g3c465.png"
     },
     {
       "ror": "https://ror.org/02xw8cw23",
@@ -367,7 +367,7 @@
       "homepage_url": "https://zamorano.edu/",
       "has_local_snapshot": false,
       "local_snapshot": null,
-      "logo_asset": null
+      "logo_asset": "../assets/logos/01kt2cx88.png"
     },
     {
       "ror": "https://ror.org/03nyjqm54",
@@ -403,7 +403,7 @@
       "homepage_url": "https://www.udelas.ac.pa/",
       "has_local_snapshot": false,
       "local_snapshot": null,
-      "logo_asset": null
+      "logo_asset": "../assets/logos/01z110311.svg"
     },
     {
       "ror": "https://ror.org/024ce2263",
@@ -421,7 +421,7 @@
       "homepage_url": "https://www.unanleon.edu.ni/",
       "has_local_snapshot": false,
       "local_snapshot": null,
-      "logo_asset": null
+      "logo_asset": "../assets/logos/024ce2263.png"
     },
     {
       "ror": "https://ror.org/00brc6r59",
@@ -439,7 +439,7 @@
       "homepage_url": "https://www.uni.edu.ni/",
       "has_local_snapshot": false,
       "local_snapshot": null,
-      "logo_asset": null
+      "logo_asset": "../assets/logos/00brc6r59.jpg"
     },
     {
       "ror": "https://ror.org/03gxj8t57",
@@ -547,7 +547,7 @@
       "homepage_url": "http://www.utec.edu.sv/",
       "has_local_snapshot": false,
       "local_snapshot": null,
-      "logo_asset": null
+      "logo_asset": "../assets/logos/01jmr1174.png"
     },
     {
       "ror": "https://ror.org/05s3rh916",
@@ -565,7 +565,7 @@
       "homepage_url": "https://www.unachi.ac.pa",
       "has_local_snapshot": false,
       "local_snapshot": null,
-      "logo_asset": null
+      "logo_asset": "../assets/logos/05s3rh916.jpg"
     },
     {
       "ror": "https://ror.org/01s9pbd40",
@@ -619,7 +619,7 @@
       "homepage_url": "http://www.flacso.org.sv/",
       "has_local_snapshot": false,
       "local_snapshot": null,
-      "logo_asset": null
+      "logo_asset": "../assets/logos/01ehk9611.svg"
     },
     {
       "ror": "https://ror.org/03jzm5a44",
@@ -709,7 +709,7 @@
       "homepage_url": "https://incae.edu/",
       "has_local_snapshot": false,
       "local_snapshot": null,
-      "logo_asset": null
+      "logo_asset": "../assets/logos/04j2q1352.svg"
     },
     {
       "ror": "https://ror.org/01ze10m80",
@@ -745,7 +745,7 @@
       "homepage_url": "https://www.upnfm.edu.hn",
       "has_local_snapshot": false,
       "local_snapshot": null,
-      "logo_asset": null
+      "logo_asset": "../assets/logos/05rsfnx05.png"
     },
     {
       "ror": "https://ror.org/0175p1a50",
@@ -763,7 +763,7 @@
       "homepage_url": "https://ulacit.ac.cr/",
       "has_local_snapshot": false,
       "local_snapshot": null,
-      "logo_asset": null
+      "logo_asset": "../assets/logos/0175p1a50.webp"
     },
     {
       "ror": "https://ror.org/01xs7ed64",
@@ -799,7 +799,7 @@
       "homepage_url": "https://uh.ac.cr",
       "has_local_snapshot": false,
       "local_snapshot": null,
-      "logo_asset": null
+      "logo_asset": "../assets/logos/01a04kj17.png"
     },
     {
       "ror": "https://ror.org/00fgcap50",
@@ -817,7 +817,7 @@
       "homepage_url": "https://www.ub.edu.bz/",
       "has_local_snapshot": false,
       "local_snapshot": null,
-      "logo_asset": null
+      "logo_asset": "../assets/logos/00fgcap50.png"
     },
     {
       "ror": "https://ror.org/04b28td81",
@@ -835,7 +835,7 @@
       "homepage_url": "https://www.ulatina.edu.pa/",
       "has_local_snapshot": false,
       "local_snapshot": null,
-      "logo_asset": null
+      "logo_asset": "../assets/logos/04b28td81.png"
     },
     {
       "ror": "https://ror.org/02fnq4841",
@@ -853,7 +853,7 @@
       "homepage_url": "https://www.unicah.edu/",
       "has_local_snapshot": false,
       "local_snapshot": null,
-      "logo_asset": null
+      "logo_asset": "../assets/logos/02fnq4841.webp"
     },
     {
       "ror": "https://ror.org/02x62qd57",
@@ -871,7 +871,7 @@
       "homepage_url": "https://usma.ac.pa",
       "has_local_snapshot": false,
       "local_snapshot": null,
-      "logo_asset": null
+      "logo_asset": "../assets/logos/02x62qd57.png"
     },
     {
       "ror": "https://ror.org/018zgbn57",
@@ -889,7 +889,7 @@
       "homepage_url": "https://unis.edu.gt/",
       "has_local_snapshot": false,
       "local_snapshot": null,
-      "logo_asset": null
+      "logo_asset": "../assets/logos/018zgbn57.svg"
     },
     {
       "ror": "https://ror.org/02k0z7185",
@@ -961,7 +961,7 @@
       "homepage_url": "https://www.udelistmo.edu/",
       "has_local_snapshot": false,
       "local_snapshot": null,
-      "logo_asset": null
+      "logo_asset": "../assets/logos/0085ewn55.svg"
     },
     {
       "ror": "https://ror.org/03ev5xa26",
@@ -979,7 +979,7 @@
       "homepage_url": "https://coiba.org.pa",
       "has_local_snapshot": false,
       "local_snapshot": null,
-      "logo_asset": null
+      "logo_asset": "../assets/logos/03ev5xa26.png"
     },
     {
       "ror": "https://ror.org/02spway15",
@@ -997,7 +997,7 @@
       "homepage_url": "https://ufg.edu.sv",
       "has_local_snapshot": false,
       "local_snapshot": null,
-      "logo_asset": null
+      "logo_asset": "../assets/logos/02spway15.svg"
     },
     {
       "ror": "https://ror.org/05ke4zy29",
@@ -1033,7 +1033,7 @@
       "homepage_url": "https://www.earth.ac.cr/",
       "has_local_snapshot": false,
       "local_snapshot": null,
-      "logo_asset": null
+      "logo_asset": "../assets/logos/05byh2e17.png"
     },
     {
       "ror": "https://ror.org/00cxrw595",
@@ -1087,7 +1087,7 @@
       "homepage_url": "https://panama.fsu.edu/",
       "has_local_snapshot": false,
       "local_snapshot": null,
-      "logo_asset": null
+      "logo_asset": "../assets/logos/03k9hrc16.svg"
     },
     {
       "ror": "https://ror.org/00m0tz504",
